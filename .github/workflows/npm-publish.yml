@@ -15,10 +15,12 @@ name: Publish npm package
 # without dist/corpus.json being current — the gate below checks the index
 # against the live corpora before anything is sent.
 #
-# ⚠️ NEEDS NPM_TOKEN — a granular automation token with publish rights on the
-# @333eco scope and 2FA bypass enabled. An interactive OTP cannot be supplied to
-# a workflow; a plain "Publish" token with 2FA required fails with E403 and
-# nothing else looks wrong.
+# ⭐ NO TOKEN: npm TRUSTED PUBLISHING (OIDC) since 2026-11-30. The package's npm settings trust
+# this repository's npm-publish.yml, and the job's `id-token: write` proves which workflow is asking,
+# so there is nothing to expire or leak. (The NPM_TOKEN it replaced, set 2026-09-01, stopped
+# publishing on 2026-11-30: first a 404 on PUT, then, renewed, EOTP: a token without 2FA bypass
+# asks for a one-time code a workflow cannot give.) OIDC publishing needs npm >= 11.5.1, which
+# Node 22's bundled npm is not, hence the pinned install below.
 #
 # ⚠️ AND THE TWO CORPUS DEPLOY KEYS, because both source repositories are private.
 # Read-only, one per repo, installed on the repos they read. They belong to the
@@ -104,6 +106,10 @@ jobs:
           echo "$OUT" | grep -q 'search_corpus' || { echo "::error::tools/list did not return search_corpus"; exit 1; }
           echo "handshake ok"
 
+      # Trusted publishing (OIDC) needs npm >= 11.5.1; Node 22 bundles npm 10.
+      - name: npm for trusted publishing
+        run: npm install -g npm@11.5.1 && npm --version
+
       - name: Publish if this version is new
         run: |
           V=$(node -p "require('./package.json').version")
@@ -112,5 +118,3 @@ jobs:
             exit 0
           fi
           npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
