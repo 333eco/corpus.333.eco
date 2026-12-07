@@ -69,6 +69,11 @@
       "reason": "timestamped for prior art only (H3 position, argued, zenodo: true); /polish and its first deposit wait on the founder's word (2026-11-19 rule: polish costs API credits)",
       "held_since": "2026-12-03",
       "review_by": "2027-06-03"
+    },
+    "forkable-not-listed": {
+      "reason": "new 2026-12-07; /polish waits for the founder's typed word (2026-11-19: polish is always postponed until his say so), then its first Zenodo deposit (the full census is on file, gate passes; two live patents beside it noted for counsel, L96)",
+      "held_since": "2026-12-07",
+      "review_by": "2027-01-07"
     }
   }
 }
