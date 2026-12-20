@@ -237,6 +237,12 @@ export default {
                 documents: corpus.documents.map((d) => ({ slug: d.slug, title: d.title, subtitle: d.subtitle ?? null, genre: d.genre, date: d.date, repo: d.repo, path: d.path, licence: d.licence?.id, sha256: d.provenance.sha256, doi: d.provenance.doi ?? null, archive_matches_today: d.provenance.deposited_matches_current ?? null, opentimestamps: !!d.provenance.opentimestamps, source_url: d.provenance.source_url ?? null, read_at: d.provenance.canonical_url ?? null })),
             }), { headers: JSON_HEADERS });
         }
+        // The icon (the B-Emblem in amethyst, scripts/build-icons.py): the MCP Registry and directories show it.
+        if (request.method === "GET" && (url.pathname === "/icon-512.png" || url.pathname === "/favicon.svg")) {
+            const r = await env.ASSETS.fetch(new Request("https://assets.local" + url.pathname));
+            return new Response(r.body, { status: r.status, headers: { "Content-Type": url.pathname.endsWith(".png") ? "image/png" : "image/svg+xml",
+                "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" } });
+        }
         if (request.method === "GET" && url.pathname !== "/mcp") {
             const corpus = await loadCorpus(env).catch(() => null);
             record(env, ctx, { client: clientOf(null, request), country: request.cf?.country ?? "", network: networkOf(request), method: "GET", version: String(corpus?.package_version ?? "") });
