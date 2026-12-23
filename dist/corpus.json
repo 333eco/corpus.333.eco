@@ -1,5 +1,5 @@
 {
-  "package_version": "2.5.94",
+  "package_version": "2.5.95",
   "generated_from": [
     "H3/publications",
     "TH/publications",
@@ -1685,7 +1685,7 @@
         "scaffold_blocks": 15
       },
       "provenance": {
-        "sha256": "802356a9861276fbf41d4c17056f27c10baac5f3d1b5c46e54f3fd5eb8fcfc5f",
+        "sha256": "d924022162651393b06c627883447793f71690c08419c320a887a47c3cca7e94",
         "doi": null,
         "concept_doi": null,
         "zenodo_url": null,
@@ -1915,7 +1915,7 @@
         "scaffold_blocks": 24
       },
       "provenance": {
-        "sha256": "e57cca631a6928493508cbf2b129e3fb2933f37cbbfe5e67e9b9b5779240b064",
+        "sha256": "de8840392ecfcf27927021b20cd06597ab4c4ae21ace3172bbaee8bb24be2657",
         "doi": null,
         "concept_doi": null,
         "zenodo_url": null,
@@ -2250,7 +2250,7 @@
         "scaffold_blocks": 20
       },
       "provenance": {
-        "sha256": "ed00968fa2b061bd04695f7b081a21b926b7c87853a57eb5e5c44a11a748addb",
+        "sha256": "9f230b0cc43c51c5ecfc056c7b87c3f172ed0db75a3a966dac35b9b9dab74455",
         "doi": null,
         "concept_doi": null,
         "zenodo_url": null,
@@ -3885,7 +3885,7 @@
         "scaffold_blocks": 21
       },
       "provenance": {
-        "sha256": "3d2921ecdbc8b72237f722be2e2b68a9e0baf41cf5f641c35184a1330127079b",
+        "sha256": "9dbf87a27bd69199dc09e0cd8a1c301060ec372dee6e91f003088db61e0b43c4",
         "doi": null,
         "concept_doi": null,
         "zenodo_url": null,
@@ -5680,7 +5680,7 @@
         "scaffold_blocks": 22
       },
       "provenance": {
-        "sha256": "69326c3a78fa2d9624be9d56a8fe07fcf6aeb2582558d256fcd4d8941b5ed63a",
+        "sha256": "2d2430d7be8c87bc3d7dabc1ab8a3758b5e61a84ed7be8d8ce5711b8c4115078",
         "doi": null,
         "concept_doi": null,
         "zenodo_url": null,
@@ -6294,10 +6294,10 @@
   ],
   "manifest": {
     "what": "Every file the index build considered, and what became of it. candidates = served + excluded + held. Detects a document silently dropped; it is not a tamper check — each document's sha256 is.",
-    "candidates": 172,
+    "candidates": 174,
     "served": 155,
     "excluded": 3,
-    "held": 14,
+    "held": 16,
     "served_documents": [
       {
         "slug": "a-promise-that-cannot-grow",
@@ -6561,13 +6561,13 @@
         "slug": "fifth-letter-to-miss-aquarius",
         "repo": "missaquarius.org",
         "path": "letters/fifth.html",
-        "sha256": "802356a9861276fbf41d4c17056f27c10baac5f3d1b5c46e54f3fd5eb8fcfc5f"
+        "sha256": "d924022162651393b06c627883447793f71690c08419c320a887a47c3cca7e94"
       },
       {
         "slug": "first-letter-to-miss-aquarius",
         "repo": "missaquarius.org",
         "path": "letters/first.html",
-        "sha256": "e57cca631a6928493508cbf2b129e3fb2933f37cbbfe5e67e9b9b5779240b064"
+        "sha256": "de8840392ecfcf27927021b20cd06597ab4c4ae21ace3172bbaee8bb24be2657"
       },
       {
         "slug": "food-system-pathologies-contemplative-response",
@@ -6597,7 +6597,7 @@
         "slug": "fourth-letter-to-miss-aquarius",
         "repo": "missaquarius.org",
         "path": "letters/fourth.html",
-        "sha256": "ed00968fa2b061bd04695f7b081a21b926b7c87853a57eb5e5c44a11a748addb"
+        "sha256": "9f230b0cc43c51c5ecfc056c7b87c3f172ed0db75a3a966dac35b9b9dab74455"
       },
       {
         "slug": "fractal-three-level-architecture",
@@ -6849,7 +6849,7 @@
         "slug": "second-letter-to-miss-aquarius",
         "repo": "missaquarius.org",
         "path": "letters/second.html",
-        "sha256": "3d2921ecdbc8b72237f722be2e2b68a9e0baf41cf5f641c35184a1330127079b"
+        "sha256": "9dbf87a27bd69199dc09e0cd8a1c301060ec372dee6e91f003088db61e0b43c4"
       },
       {
         "slug": "share-is-the-wedge",
@@ -7125,7 +7125,7 @@
         "slug": "third-letter-to-miss-aquarius",
         "repo": "missaquarius.org",
         "path": "letters/third.html",
-        "sha256": "69326c3a78fa2d9624be9d56a8fe07fcf6aeb2582558d256fcd4d8941b5ed63a"
+        "sha256": "2d2430d7be8c87bc3d7dabc1ab8a3758b5e61a84ed7be8d8ce5711b8c4115078"
       },
       {
         "slug": "thonly-creative-engine",
@@ -7318,15 +7318,15 @@
         "path": "defensive-publications/an-address-in-the-picture.md",
         "reason": "new 2026-11-25; /polish waits for the founder's typed word (2026-11-19: polish is always postponed until his say so), then its first Zenodo deposit (the full census is on file, gate passes)",
         "held_since": "2026-11-25",
-        "review_by": "2026-12-25"
+        "review_by": "2027-05-19"
       },
       {
         "slug": "the-press-travels-with-the-message",
         "repo": "TH/publications",
         "path": "defensive-publications/the-press-travels-with-the-message.md",
-        "reason": "new 2026-11-14; awaiting its /polish round and first deposit (the full census is on file)",
+        "reason": "new 2026-11-14; /polish waits for the founder's typed word (2026-11-19: polish is always postponed until his say so), then its first Zenodo deposit (the full census is on file)",
         "held_since": "2026-11-14",
-        "review_by": "2026-12-14"
+        "review_by": "2027-05-19"
       },
       {
         "slug": "the-press-the-layers-and-the-scope",
@@ -7342,7 +7342,7 @@
         "path": "defensive-publications/every-face-signed-this-cut.md",
         "reason": "awaiting its polish round (postponed by the founder 2026-11-19); not yet deposited",
         "held_since": "2026-11-19",
-        "review_by": "2026-12-19"
+        "review_by": "2027-05-19"
       },
       {
         "slug": "thanks-travel-with-the-goods",
@@ -7359,6 +7359,22 @@
         "reason": "timestamped for prior art only (H3 position, argued, zenodo: true); /polish and its first deposit wait on the founder's word (2026-11-19 rule: polish costs API credits)",
         "held_since": "2026-12-03",
         "review_by": "2027-06-03"
+      },
+      {
+        "slug": "forkable-not-listed",
+        "repo": "TH/publications",
+        "path": "defensive-publications/forkable-not-listed.md",
+        "reason": "new 2026-12-07; /polish waits for the founder's typed word (2026-11-19: polish is always postponed until his say so), then its first Zenodo deposit (the full census is on file, gate passes; two live patents beside it noted for counsel, L96)",
+        "held_since": "2026-12-07",
+        "review_by": "2027-01-07"
+      },
+      {
+        "slug": "known-not-named",
+        "repo": "TH/publications",
+        "path": "defensive-publications/known-not-named.md",
+        "reason": "new 2026-12-12; awaiting its full census (public pre-registration, Japanese included) and the founder's typed word for /polish, then its first Zenodo deposit; live patents beside it noted for counsel, L97",
+        "held_since": "2026-12-12",
+        "review_by": "2027-06-12"
       }
     ]
   },
