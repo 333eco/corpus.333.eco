@@ -57,7 +57,7 @@ enabled = false
 # one data point per JSON-RPC call — free, same-datacenter, written inside
 # waitUntil so it is never in front of a response — and is queried with SQL over
 # the /analytics_engine/sql API. The beacon to thonly.org is deliberately NOT this:
-# it carries two events, both surprises. See src/telemetry.mjs for what each
+# it carries two events about the server, both surprises, and one when a page of the library opens. See src/telemetry.mjs for what each
 # column holds and, more to the point, for what is deliberately not collected.
 #
 # ⚠️ UNBOUND IN `wrangler dev` UNLESS YOU PASS --remote. The module degrades to a
