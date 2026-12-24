@@ -34,7 +34,7 @@ const shelfOrSearch = (a) => load(async () => { listed = { view: a.shelf ? "shel
 
 /* ---- the parts ---- */
 const button = (what, kids, cls = "") => `<button type="button" class="btn ${cls}" data-do="${what}">${kids}</button>`;
-const canGrow = () => (ctx.availableDisplayModes ?? []).includes("fullscreen"), scrolls = () => full || !!ctx.containerDimensions?.height;
+const canGrow = () => (ctx.availableDisplayModes ?? []).includes("fullscreen"), scrolls = () => full || !!(ctx.containerDimensions?.height || ctx.containerDimensions?.maxHeight);
 const growing = (t, words) => button("grow", canGrow() ? ICON.wide + words : words === t.whole ? t.grow : words);
 const strip = (t, menu) => `<div class="strip"><b>${LOGO} The Corpus</b>${menu ? `<button type="button" class="ic" aria-label="${t.toc}" data-toc>${ICON.menu}</button>` : ""}<div class="lg" role="group" aria-label="Language">${[["en", "EN"], ["km", "ខ្មែរ"]].map(([l, n]) => `<button type="button" lang="${l}" data-lang="${l}" aria-pressed="${l === lang}">${n}</button>`).join("")}</div></div>`;
 const inChat = (p) => `https://corpus.333.eco${hrefOf(p, lang)}`;

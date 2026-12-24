@@ -4,7 +4,7 @@
 import { SHARED } from "../../src/reader/words.mjs";
 export const WORDS = {
   en: {
-    card: "Research, essays and letters, free to browse here or read with your AI assistant.",
+    card: "Research, essays and letters, free to read here or with your AI assistant.",
     eb: "A corpus is a collection of writing.",
     h1: "Papers you can check for yourself",
     lede: "A free library of research, essays and letters about gratitude, giving, AI and Buddhist thought. Read it here, or ask your AI assistant to find and quote it. Every piece comes with a way to check exactly what it said, and by when.",
@@ -17,6 +17,7 @@ export const WORDS = {
     s1: ["Copy the address.", ""],
     s2: ["Add it to your assistant.", "In its settings, add a custom connector and paste the address. Some plans don't allow this."],
     s3: ["Ask.", "Try:"],
+    show: "In apps that can show a screen, such as Claude and ChatGPT, ask to <i>see</i> a paper and it opens in the chat. Anywhere else, you get a link that opens it here.",
     try: "What do these papers say about thanking a stranger? Quote one, and tell me how to check the quote.",
     free: "It is free, with no account.",
     own: "On your own computer:",
@@ -56,7 +57,7 @@ export const WORDS = {
     underHeld: "A few of the newest aren't archived yet; those are marked, and your assistant can't open them until they are.",
   },
   km: {
-    card: "ការស្រាវជ្រាវ អត្ថបទខ្លីៗ និងសំបុត្រ។ រកមើលនៅទីនេះ ឬអានជាមួយជំនួយការ AI របស់អ្នក ដោយឥតគិតថ្លៃ។",
+    card: "ការស្រាវជ្រាវ អត្ថបទខ្លីៗ និងសំបុត្រ។ អាននៅទីនេះ ឬអានជាមួយជំនួយការ AI របស់អ្នក ដោយឥតគិតថ្លៃ។",
     eb: "Corpus មានន័យថា បណ្ដុំនៃអត្ថបទ។",
     h1: "អត្ថបទដែលអ្នកអាចផ្ទៀងផ្ទាត់ដោយខ្លួនឯង",
     lede: "បណ្ណាល័យឥតគិតថ្លៃ មានការស្រាវជ្រាវ អត្ថបទខ្លីៗ និងសំបុត្រ អំពីការដឹងគុណ ការឱ្យ AI និងគំនិតព្រះពុទ្ធសាសនា។ អាននៅទីនេះ ឬសុំឱ្យជំនួយការ AI របស់អ្នកស្វែងរក និងដកស្រង់។ អត្ថបទនីមួយៗមានវិធីផ្ទៀងផ្ទាត់ថា វាបានសរសេរអ្វីឱ្យប្រាកដ និងមានមកត្រឹមថ្ងៃណា។",
@@ -69,6 +70,7 @@ export const WORDS = {
     s1: ["ចម្លងអាសយដ្ឋាន។", ""],
     s2: ["បន្ថែមវាទៅជំនួយការរបស់អ្នក។", "ក្នុងការកំណត់របស់វា សូមបន្ថែម custom connector មួយ ហើយបិទភ្ជាប់អាសយដ្ឋាននេះ។ គម្រោងខ្លះមិនអនុញ្ញាតទេ។"],
     s3: ["សួរ។", "សាកសួរ៖"],
+    show: "ក្នុងកម្មវិធីដែលអាចបង្ហាញអេក្រង់ ដូចជា Claude និង ChatGPT សូមសុំ<i>មើល</i>អត្ថបទមួយ វានឹងបើកក្នុងការសន្ទនា។ នៅកន្លែងផ្សេង អ្នកនឹងទទួលបានតំណដែលបើកវានៅទីនេះ។",
     try: "តើអត្ថបទទាំងនេះនិយាយអ្វីខ្លះអំពីការអរគុណមនុស្សដែលយើងមិនស្គាល់? សូមដកស្រង់មួយ ហើយប្រាប់ខ្ញុំពីរបៀបផ្ទៀងផ្ទាត់។",
     free: "ឥតគិតថ្លៃ ហើយមិនត្រូវការគណនីទេ។",
     own: "លើកុំព្យូទ័ររបស់អ្នកផ្ទាល់៖",

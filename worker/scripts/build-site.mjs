@@ -13,7 +13,11 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fragment, selfCheck } from "../../scripts/legal-pages.mjs";
-import { ORIGIN, SHELVES, home, onShelf, page, searchEmpty } from "../site/templates.mjs";
+import { SHELVES, cardOf, factsOf, isoDate, newestFirst, ownPage, shelfOf } from "../../src/reader/papers.mjs";
+import { renderPaper } from "../../src/reader/render.mjs";
+import { READ } from "../../src/reader/words.mjs";
+import { checkAll } from "../../scripts/reader-words.mjs";
+import { ORIGIN, home, onShelf, page, readPaper, searchEmpty } from "../site/templates.mjs";
 import { WORDS } from "../site/words.mjs";
 
 const BASE = resolve(dirname(fileURLToPath(import.meta.url)), ".."), REPO = resolve(BASE, ".."), SITE = join(BASE, "site"), OUT = join(BASE, "public", "site");
@@ -22,18 +26,21 @@ const sha = (b) => createHash("sha256").update(b).digest("hex");
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])).filter((f) => !/\/\./.test(f)).sort();
 
 const indexBytes = readFileSync(join(BASE, "public", "corpus.json")), indexSha = sha(indexBytes);
-const SOURCES = [...walk(SITE), join(REPO, "legal", "privacy.md"), join(REPO, "legal", "clauses.json"), join(REPO, "scripts", "legal-pages.mjs"), join(REPO, "scripts", "md-to-html.mjs"), fileURLToPath(import.meta.url)];
+const READER = join(REPO, "reader"), PARTS = join(REPO, "src", "reader");
+const SOURCES = [...walk(SITE), ...walk(READER), ...walk(PARTS), join(REPO, "src", "search.mjs"), join(REPO, "scripts", "reader-words.mjs"), join(REPO, "legal", "privacy.md"), join(REPO, "legal", "clauses.json"), join(REPO, "scripts", "legal-pages.mjs"), join(REPO, "scripts", "md-to-html.mjs"), fileURLToPath(import.meta.url)];
 const sourceSha = sha(SOURCES.map((f) => sha(readFileSync(f))).join("\n"));
 
 /* ---- the gates: what no page may say ---- */
 const BARRED = [
-    [/read it here/i, "the reader isn't built"], [/(match|same as|equal)\w* (its|the) fingerprint/i, "no served text equals its fingerprint"], [/\b\d+ (papers|documents|essays|pieces|letters)\b/i, "never a number of papers"],
+    [/(match|same as|equal)\w* (its|the) fingerprint/i, "no served text equals its fingerprint"], [/\b\d+ (papers|documents|essays|pieces|letters)\b/i, "never a number of papers"],
     [/visits are counted/i, "this page counts none"], [/\bsign[\s-]?in\b/i, "never 'sign in'"], [/\bthe estate\b/i, "not public copy"], [/\b(verified|proven|trusted|peer-reviewed)\b/i, "a claim no check makes"],
     [/\b(most read|popular|featured|trending)\b/i, "never a ranking"], [/min(ute)? read|continue reading/i, "never a reading meter"], [/\b(claude|gpt|gemini|grok|llama)-?\d/i, "no model is named"]
 ];
 const BOOK_LINK = /book\.thonly\.org|(?:github\.com|raw\.githubusercontent\.com)\/thonly\/(?:two-singularities|silicon-simile|the-calculus-of-moments|the-river-that-reverses|the-seventh-of-january)\b/i; // build-index.mjs, the same gate
+/** What a paper says is its author's business: its text, its name and its headings are not this site's words. */
+const THEIRS = /<article class="txt"[^>]*>.*?<\/article>|<section class="cover .*?<\/section>|<ul class="toc".*?<\/ul>|<p class="cite".*?<\/button>|<title>.*?<\/title>|<a href="https:[^"]*">[\w.]+\/[\w./-]*<\/a>/gs;
 export function problems(html) {
-    const own = html.replace(/<svg.*?<\/svg>/gs, "").replace(/<(a class="b |li><a ).*?<\/a>/gs, "").replace(/<a class="tag".*?<\/a>/gs, "").replace(/<article class="legal-text">.*?<\/article>/gs, "").replace(/<[^>]+>/g, " ");
+    const own = html.replace(THEIRS, "").replace(/<svg.*?<\/svg>/gs, "").replace(/<(a class="b |li><a ).*?<\/a>/gs, "").replace(/<a class="tag".*?<\/a>/gs, "").replace(/<article class="legal-text">.*?<\/article>/gs, "").replace(/<[^>]+>/g, " ");
     const out = BARRED.filter(([re]) => re.test(own)).map(([re, why]) => `${why}: "${re.exec(own)[0]}"`);
     if (BOOK_LINK.test(html)) out.push("a link to the books (MA A413)");
     if (/(?:src|srcset)="https?:|<link rel="(?:stylesheet|preload|icon|manifest)"[^>]*href="https?:|@import|url\(["']?https?:/i.test(html)) out.push("a file from outside");
@@ -42,7 +49,7 @@ export function problems(html) {
     return out;
 }
 // The gate is seen to fail before it is believed.
-for (const bad of ["<p>Read it here</p>", "<p>It matches its fingerprint</p>", "<p>155 papers</p>", "<p>Visits are counted.</p>", "<p>A verified paper</p>", '<img src="https://x.example/a.png">', "<script>1</script>", "<div>", '<a href="https://book.thonly.org/">x</a>'])
+for (const bad of ["<p>It matches its fingerprint</p>", "<p>155 papers</p>", "<p>Visits are counted.</p>", "<p>A verified paper</p>", '<img src="https://x.example/a.png">', "<script>1</script>", "<div>", '<a href="https://book.thonly.org/">x</a>'])
     if (!problems(bad).length) die(`the gate missed a planted fault: ${bad}`);
 if (problems("<div><p>Papers you can check for yourself</p></div>").length) die("the gate refuses a clean page");
 
@@ -58,17 +65,7 @@ if (process.argv.includes("--check")) {
 }
 
 /* ---- the papers ---- */
-const index = JSON.parse(indexBytes), MONTHS = WORDS.en.mo;
-const SHELF_OF = { "defensive-publications": "research", essays: "essays", about: "essays", positions: "positions", "white-papers": "white-papers", letters: "letters", program: "program" };
-const iso = (raw, who) => {
-    const s = String(raw ?? "").trim(), a = /^\d{4}-\d{2}-\d{2}/.exec(s), b = /^(\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(s), m = b ? MONTHS.indexOf(b[2]) + 1 : 0;
-    if (a) return a[0];
-    if (!m) die(`${who}: a date this build can't read: "${s}"`);
-    return `${b[3]}-${String(m).padStart(2, "0")}-${b[1].padStart(2, "0")}`;
-};
-const web = (u, who) => { const x = /^https?:\/\//.test(u ?? "") ? u : `https://${u ?? ""}`; if (!/^https:\/\/(thonly\.org|heartbank\.net|missaquarius\.org)\//.test(x)) die(`${who}: no page of its own ("${u}")`); return x; };
-const shelfOf = (g, who) => SHELF_OF[g] ?? die(`${who}: a kind with no shelf ("${g}")`);
-const papers = index.documents.map((d) => ({ g: d.slug, t: d.title, ...(d.subtitle ? { n: d.subtitle } : {}), d: iso(d.date, d.slug), s: shelfOf(d.genre, d.slug), w: d.words ?? 0, u: web(d.provenance.canonical_url, d.slug) }));
+const index = JSON.parse(indexBytes), papers = index.documents.map(cardOf);
 
 const bases = new Map();
 for (const { repo, path, provenance: { source_url: u } } of index.documents) if (u?.endsWith(path)) bases.set(repo, u.slice(0, u.length - path.length));
@@ -80,10 +77,10 @@ const held = await Promise.all((index.manifest?.held_documents ?? []).map(async 
     const fm = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? die(`${x.slug}: no front matter`);
     const get = (k) => (new RegExp(`^${k}:\\s*(.*)$`, "m").exec(fm)?.[1] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").replace(/\\"/g, '"');
     if (!get("title")) die(`${x.slug}: no title`);
-    return { g: x.slug, t: get("title"), ...(get("subtitle") ? { n: get("subtitle") } : {}), d: iso(get("date"), x.slug), s: shelfOf(x.path.split("/")[0], x.slug), w: text.split(/\s+/).length, u: web(get("venue").split(/\s/)[0], x.slug), h: 1 };
+    return { g: x.slug, t: get("title"), ...(get("subtitle") ? { n: get("subtitle") } : {}), d: isoDate(get("date"), x.slug), s: shelfOf(x.path.split("/")[0], x.slug), w: text.split(/\s+/).length, u: ownPage(get("venue").split(/\s/)[0], x.slug), h: 1 };
 }));
 papers.push(...held);
-papers.sort((a, b) => (a.d === b.d ? (a.g < b.g ? -1 : 1) : a.d < b.d ? 1 : -1));
+newestFirst(papers);
 if (new Set(papers.map((p) => p.g)).size !== papers.length) die("a paper is on the shelf twice");
 for (const s of SHELVES) if (!papers.some((p) => p.s === s)) die(`the shelf "${s}" is empty`);
 
@@ -99,28 +96,36 @@ const put = (path, name, body, cache) => {
 };
 const hashed = (dir, name, body) => { const n = name.replace(/(\.\w+)$/, `.${sha(body).slice(0, 10)}$1`); return put(`/${dir}${n}`, dir + n, body, FOREVER); };
 
-let css = readFileSync(join(SITE, "library.css"), "utf8");
-for (const f of readdirSync(join(SITE, "fonts")).filter((x) => x.endsWith(".woff2"))) {
-    if (!css.includes(`url(/fonts/${f})`)) die(`${f} is not used by library.css`);
-    css = css.replaceAll(`url(/fonts/${f})`, `url(${hashed("fonts/", f, readFileSync(join(SITE, "fonts", f)))})`);
+const FONTS = [join(SITE, "fonts"), join(READER, "fonts")].flatMap((d) => readdirSync(d).filter((x) => x.endsWith(".woff2")).map((f) => [f, join(d, f)]));
+let css = readFileSync(join(SITE, "library.css"), "utf8"), readcss = readFileSync(join(READER, "reader.css"), "utf8");
+for (const [f, at] of FONTS) {
+    if (!css.includes(`url(/fonts/${f})`) && !readcss.includes(`url(/fonts/${f})`)) die(`${f} is used by no page`);
+    const to = `url(${hashed("fonts/", f, readFileSync(at))})`;
+    css = css.replaceAll(`url(/fonts/${f})`, to); readcss = readcss.replaceAll(`url(/fonts/${f})`, to);
 }
-if (/url\((?!\/fonts\/[\w-]+\.[0-9a-f]{10}\.woff2\))/.test(css)) die("library.css names a file that was not built");
-const names = { css: hashed("", "library.css", css), app: hashed("", "app.js", readFileSync(join(SITE, "app.js"))), head: hashed("", "head.js", readFileSync(join(SITE, "head.js"))) };
+if (/url\((?!\/fonts\/[\w-]+\.[0-9a-f]{10}\.woff2\))/.test(css + readcss)) die("a stylesheet names a file that was not built");
+// The shelf and the open paper behave as they do in a chat: the same files, joined to each page's own.
+const js = (f) => readFileSync(join(READER, f), "utf8"), locate = readFileSync(join(PARTS, "find.mjs"), "utf8").replace(/^export /gm, "");
+if (/^import /m.test(locate)) die("src/reader/find.mjs has an import, and the page can't follow it");
+const names = { css: hashed("", "library.css", css), readcss: hashed("", "reader.css", readcss), app: hashed("", "app.js", js("shelf.js") + readFileSync(join(SITE, "app.js"), "utf8")), read: hashed("", "read.js", locate + js("live.js") + js("web.js")), head: hashed("", "head.js", readFileSync(join(SITE, "head.js"))) };
 
 const md = readFileSync(join(REPO, "legal", "privacy.md"), "utf8"), clauses = JSON.parse(readFileSync(join(REPO, "legal", "clauses.json"), "utf8"));
 const policy = `<div class="legal" lang="en">${fragment({ host: "corpus.333.eco", doc: "privacy", md, clauses })}</div>`;
-const PAGES = [];
+const PAGES = [], differ = checkAll(index.documents); // every word, sign, list number and link of every paper, compared with its source
+if (differ.length) die(`the reader would not show ${differ.length} thing(s) as written:\n  ${differ.slice(0, 5).join("\n  ")}`);
+const facts = index.documents.map((d) => [d, factsOf(d)]);
 for (const lang of ["en", "km"]) {
     const t = WORDS[lang], at = lang === "km" ? "/km" : "";
     const add = (path, name, o) => {
         const body = page({ lang, files: names, ...o }), bad = problems(body);
         if (bad.length) die(`${name}.${lang}: ${bad.join(" · ")}`);
         put(at + path, `pages/${name}.${lang}.html`, body, PAGE);
-        if (o.path) PAGES.push([lang, o.path]);
+        if (o.path && !o.own) PAGES.push([lang, o.path]); // an open paper is left to its own page, where search engines should find it
     };
     add("/", "home", { path: "/", main: home(papers, lang) });
     for (const s of SHELVES) add(`/shelf/${s}`, `shelf-${s}`, { path: `/shelf/${s}`, title: t.sh[s][0], about: t.sh[s][1], main: onShelf(papers, lang, s) });
     add("/search", "search", { path: null, twin: "/search", title: t.find, main: searchEmpty(lang) });
+    for (const [d, p] of facts) add(`/read/${p.g}`, `read/${p.g}`, { path: `/read/${p.g}`, own: p.u, title: p.t, about: p.n ?? `${t.sh[p.s][0]}.`, main: readPaper(p, lang, renderPaper(d.text, { home: p.u, title: p.t, wide: READ[lang].wide })) });
     // The policy is in English on both sides; the English address is the one search engines are given.
     add("/privacy", "privacy", { path: lang === "en" ? "/privacy" : null, twin: "/privacy", title: t.fl.privacy, about: "What this site keeps about you, and who else handles it.", main: policy });
 }

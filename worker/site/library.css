@@ -72,6 +72,7 @@ code{font:400 14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border:0;border-radius:99px;background:var(--btn);color:var(--btn-ink);font:600 16px/1.4 "IBM Plex Sans","Noto Sans Khmer",sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 .addr .btn{min-height:40px;font-size:14px;padding:6px 16px;border-radius:11px}
 .try{font-family:Newsreader,"Noto Sans Khmer",serif;font-size:20px;line-height:1.45;margin-top:4px}.km .try{font-size:16px;line-height:1.8}
+.show{margin-top:10px;font-size:14px;color:var(--soft)}
 .free{margin-top:20px;font-weight:600}.chat{margin:24px auto 0;width:100%;max-width:460px}
 .dev{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px;font-size:14px}.dev p{overflow-wrap:anywhere}
 .ck .art{background:var(--tint)}.ck .art svg{width:100%;height:auto}.ck .tx{padding:20px 22px 24px}

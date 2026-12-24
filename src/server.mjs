@@ -43,6 +43,7 @@ import { READ_TOOLS, READ_TOOL_NAMES, READ_INSTRUCTIONS, filterDocuments, readDo
 import { PROGRAM_TOOLS, PROGRAM_TOOL_NAMES, PROGRAM_INSTRUCTIONS, callProgramTool } from "./program-tools.mjs";
 import { searchCorpus } from "./search.mjs";
 import { CONFORMANCE_TOOLS, checkPassage } from "./conformance.mjs";
+import { READER_CAPABILITY, READER_TOOLS, READER_TOOL_NAMES, callReaderTool, readerPage } from "./reader/tools.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const INDEX = resolve(HERE, "..", "dist", "corpus.json");
@@ -112,7 +113,7 @@ const failure = (id, code, message) => send({ jsonrpc: "2.0", id, error: { code,
 
 /* -------------------------------------------------------------------- tools --- */
 
-const TOOLS = [...BASE_TOOLS, ...READ_TOOLS, ...CONFORMANCE_TOOLS];
+const TOOLS = [...BASE_TOOLS, ...READ_TOOLS, ...CONFORMANCE_TOOLS, ...READER_TOOLS];
 
 const KNOWN_TOOLS = new Set([...TOOLS, ...PROGRAM_TOOLS].map((t) => t.name));
 
@@ -138,6 +139,10 @@ const callTool = (name, args) => {
         return readDocuments({ documents: corpus.documents, bySlug, version: String(corpus.package_version ?? "") }, args);
     }
 
+    if (READER_TOOL_NAMES.includes(name)) {
+        // Shared (reader/tools.mjs): a paper or a shelf shown to the PERSON, and the screen that shows it.
+        return callReaderTool({ documents: corpus.documents, bySlug }, name, args);
+    }
     if (name === "list_documents") {
         // ⭐ The SAME filter read_documents applies (read-tools.mjs), so "read what I
         // just listed" cannot return a different set.
@@ -198,7 +203,7 @@ const handlers = {
         // ⚠️ Declared because they are implemented. `subscribe`/`listChanged` are
         // deliberately absent: the corpus is fixed for the life of a build, so a
         // subscription would be a promise to send notifications that can never fire.
-        capabilities: { tools: {}, resources: {}, completions: {}, prompts: {} },
+        capabilities: { tools: {}, resources: {}, completions: {}, prompts: {}, extensions: READER_CAPABILITY },
         serverInfo: { name: "corpus.333.eco", version: corpus.package_version ?? "0.0.0-unbuilt" },
         instructions:
             "An open-licensed corpus served with verifiable provenance. Every document carries a sha256, and most " +
@@ -216,7 +221,7 @@ const handlers = {
     }),
     "resources/list": (params) => listResources(corpus.documents, params?.cursor),
     "resources/templates/list": () => ({ resourceTemplates: RESOURCE_TEMPLATES }),
-    "resources/read": (params) => readResource(params?.uri, bySlug),
+    "resources/read": (params) => readerPage(params?.uri) ?? readResource(params?.uri, bySlug),
     "prompts/list": () => ({ prompts: PROMPTS }),
     "prompts/get": (params) => getPrompt(params?.name, params?.arguments),
     "completion/complete": (params) => completeArgument(params?.ref, params?.argument, corpus.documents),
