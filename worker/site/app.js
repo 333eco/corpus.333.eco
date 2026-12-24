@@ -1,5 +1,5 @@
-// The shelf, the search box, and three buttons: share, copy, light or dark. No visit counter and no error report: the only thing this
-// page ever sends is a search, to this same address, when a person presses it.
+// The shelf, the search box, and three buttons: share, copy, light or dark. No error report. This page sends two things, both to this
+// same address: a search, when a person presses it, and one word that the page opened (at the end of this file).
 const q = (s, el = document) => el.querySelector(s), all = (s, el = document) => [...el.querySelectorAll(s)];
 const store = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* storage can be blocked */ } };
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -52,3 +52,13 @@ for (const b of themes) b.addEventListener("click", () => {
     store("corpus-theme", t === "auto" ? null : t); r.toggle("dark", dark); r.toggle("light", !dark);
     for (const x of themes) x.setAttribute("aria-pressed", x === b);
 });
+
+/* ---- this page opened (src/opened.mjs says what is kept) ---- */
+// Once, when a person can see it. ⛔ The path alone: never what follows a ? or a #, which can hold words someone looked for. Never a search.
+const tell = () => {
+    if (document.visibilityState !== "visible" || document.prerendering) return;
+    document.removeEventListener("visibilitychange", tell);
+    let zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* the count goes without it */ }
+    fetch("/opened", { method: "POST", body: JSON.stringify({ page: location.pathname, zone }), keepalive: true }).catch(() => {});
+};
+if (!navigator.webdriver && !document.documentElement.dataset.leaving && /^(\/km)?\/((shelf|read)\/[^/]+)?$/.test(location.pathname)) { document.addEventListener("visibilitychange", tell); tell(); }

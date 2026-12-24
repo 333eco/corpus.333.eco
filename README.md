@@ -479,6 +479,7 @@ because there is no enforcer.
 | --- | --- | --- |
 | Analytics Engine | one row per JSON-RPC call: method, tool, slug, client label, country, network name, protocol, corpus version, result count, error flag, duration — plus the query text **when and only when it matched nothing** | counting; queried by SQL, stays at Cloudflare |
 | `thonly.org/api/track` | `corpus_connect` (a handshake) and `corpus_error` (the corpus asset failed to load) | the two things worth interrupting someone about |
+| `thonly.org/api/track` | `page_view`: the front page, a shelf or a paper opened in a browser. The page, its language and the browser's time zone, with a mark for an administrator's own visit | how much the web pages are read; an open is counted, never a person (`worker/src/opened.mjs`) |
 
 ⛔ **Not one beacon per tool call.** An agent working through the corpus fires
 dozens of calls in seconds, and a notification channel that reports each of them

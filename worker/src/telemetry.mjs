@@ -127,7 +127,7 @@ export const missOf = (name, result) => {
 /* -------------------------------------------------------------- the beacon ---
    ⛔ NOT ONE POST PER TOOL CALL. An agent working through the corpus fires dozens
    of calls in seconds, and a notification channel that reports each of them is a
-   channel nobody can read. Only two events leave this worker:
+   channel nobody can read. Two events about the MCP server leave this worker, and one when a page of the library opens (`count`):
 
      corpus_connect — an MCP handshake. thonly.org's onEventCreated pushes one
                       per handshake by default (founder-ruled 2026-09-09); its
@@ -138,11 +138,11 @@ export const missOf = (name, result) => {
 
    Counting lives in Analytics Engine, above. This channel is for surprises. */
 
-const post = async (env, body) => {
+const post = async (env, body, as) => {
     try {
         const res = await fetch(TRACK_ENDPOINT, {
             method: "POST",
-            headers: { "content-type": "application/json", origin: TRACK_ORIGIN },
+            headers: { "content-type": "application/json", origin: TRACK_ORIGIN, ...(as ? { "user-agent": as } : {}) },
             body: JSON.stringify(body)
         });
         return res.status;
@@ -179,6 +179,19 @@ export const beacon = (env, ctx, { event, client, country, data }) => {
                 country,
                 errored: status === 204 ? 0 : 1
             });
+        })
+    );
+};
+
+// A page of the library was opened (opened.mjs). ⛔ These fields and no others: legal/privacy.md names them. No `deviceId`, so the counter
+// files it as "anon": a label of our own would make every reader look like one device, and the founder's the moment they open a page.
+// A count that arrives leaves no row here; one that doesn't is noted, without the page.
+const LIBRARY = "corpus.333.eco pages";
+export const count = (env, ctx, { page, lang, zone, admin }) => {
+    if (!env.ANALYTICS) return; // no binding, nothing sent: see `beacon`
+    ctx.waitUntil(
+        post(env, { event: "page_view", location: zone, data: { path: page, lang }, ...(admin ? { admin: true } : {}) }, LIBRARY).then((status) => {
+            if (status !== 204) record(env, ctx, { client: "library-page", method: "beacon", tool: "page_view", slug: String(status), errored: 1 });
         })
     );
 };

@@ -7,5 +7,5 @@
     if (location.pathname !== "/") return;
     var s = get("corpus-lang"), l = (navigator.language || "").toLowerCase(), z = "";
     try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
-    if (s === "km" || (!s && (l.indexOf("km") === 0 || ((!l || l.indexOf("en") === 0) && z === "Asia/Phnom_Penh")))) location.replace("/km/" + location.search + location.hash);
+    if (s === "km" || (!s && (l.indexOf("km") === 0 || ((!l || l.indexOf("en") === 0) && z === "Asia/Phnom_Penh")))) (document.documentElement.dataset.leaving = "1", location.replace("/km/" + location.search + location.hash));
 })();

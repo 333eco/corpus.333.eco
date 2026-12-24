@@ -37,6 +37,7 @@ import { searchCorpus } from "../../src/search.mjs";
 import { CONFORMANCE_TOOLS, checkPassage } from "../../src/conformance.mjs";
 import { READER_CAPABILITY, READER_TOOLS, READER_TOOL_NAMES, callReaderTool, readerPage } from "../../src/reader/tools.mjs";
 import { SEARCHES, sitePage, siteSearch, wantsJson } from "./site.mjs";
+import { opened } from "./opened.mjs";
 
 // ⭐ THE PROGRAM TOOLS, THE READ TOOLS AND THE ENVELOPE ARE IMPORTED, NOT COPIED. A
 // hand-kept second copy is exactly how this endpoint would end up advertising — or
@@ -254,7 +255,7 @@ export default {
             return new Response(r.body, { status: r.status, headers: { "Content-Type": url.pathname.endsWith(".png") ? "image/png" : "image/svg+xml",
                 "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" } });
         }
-        // The web pages (site.mjs). ⛔ They never load the corpus and never write a row.
+        // The web pages (site.mjs). ⛔ They never load the corpus and never write a row. A page that opens in a browser says so at /opened.
         const about = url.pathname === "/about.json", describes = about || (url.pathname === "/" && wantsJson(request));
         if (request.method === "GET" && url.pathname !== "/mcp" && !describes) return sitePage(request, url, env);
         // The server describing itself. It answered every GET until 2026-12-23. It keeps "/" for whoever asks that address for JSON
@@ -282,6 +283,7 @@ export default {
                         // response a caller gets for free before doing anything.
                         // The disclosure travels with the thing it is about.
                         records: {
+                            pages: "A visit to the front page, a shelf or a paper in a browser is counted: the page, its language, the browser's time zone and the time, with a mark if it is an administrator's. No id. A search on the site is not counted. https://corpus.333.eco/privacy",
                             what: "Per-call counts: the JSON-RPC method, the tool, the document slug, the client software's own name from its handshake, and two things Cloudflare resolves about where a request came from: the country, and the name of the network (its operator: a cloud, a carrier, a university). Search text is stored ONLY when a search matched nothing, because the reason to keep it is to learn what this corpus lacks.",
                             not: "No IP address, no network number, no city, no cookie, no per-caller id of any kind. Every user of a given client is one label, and everyone on a network shares its name; an organization that runs its own network is named by it. Successful search text is never written down.",
                             local: "npx @333eco/corpus records nothing and sends nothing. It runs on your machine and this does not apply to it — except for its --report-gap and --report-bug commands, which send only when you type them and print the whole payload first.",
@@ -331,6 +333,8 @@ export default {
             });
             return new Response(JSON.stringify({ ok: true, kind, recorded: text }), { headers: JSON_HEADERS });
         }
+
+        if (request.method === "POST" && url.pathname === "/opened") return opened(request, url, env, ctx);
 
         // The page's search box. ⛔ Recorded nowhere, unlike an assistant's search (site.mjs says why).
         if (request.method === "POST" && SEARCHES.has(url.pathname)) return siteSearch(request, url, env, loadCorpus);

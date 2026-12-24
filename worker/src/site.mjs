@@ -2,8 +2,8 @@
 //
 // ⭐ THE FILES ARE BUILT, NEVER ASSEMBLED PER VISIT (scripts/build-site.mjs, run by the sync step from the same pinned index this Worker
 // serves). A visit reads site.json, a small list of the files that exist, and the file itself. It never loads the corpus.
-// ⛔ NOTHING HERE RECORDS ANYTHING, and nothing may: the page says so, and so does legal/privacy.md. No `record`, no `beacon`, no log
-// line with a word of a search in it. Only `search` loads the corpus, and a failure there is answered, never thrown (an uncaught error
+// ⛔ NOTHING HERE RECORDS ANYTHING, and nothing may: a page is counted when it opens in a browser (opened.mjs), never when it is sent,
+// and a search never is; legal/privacy.md says so. No `record`, no `beacon`, no log line with a word of a search in it. Only `search` loads the corpus, and a failure there is answered, never thrown (an uncaught error
 // is still logged by the platform).
 import { findPapers } from "../../src/reader/papers.mjs";
 import { READ } from "../../src/reader/words.mjs";
@@ -33,6 +33,10 @@ const loadSite = (env) => {
         .catch((e) => { sitePromise = null; throw e; });
     return sitePromise;
 };
+
+/** The pages that are counted when they open: the front page, a shelf and a paper that are really here, in both languages. */
+export const isLibraryPage = async (env, page) =>
+    typeof page === "string" && /^(\/km)?\/((shelf|read)\/[^/]+)?$/.test(page) && Object.hasOwn((await loadSite(env)).files, page);
 
 const langOf = (path) => (path === "/km" || path.startsWith("/km/") ? "km" : "en");
 const html = (body, status = 200, more = {}) => new Response(body, { status, headers: { ...HTML_HEADERS, "cache-control": "no-store", ...more } });
