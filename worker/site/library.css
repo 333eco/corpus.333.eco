@@ -41,6 +41,8 @@ header{display:flex;align-items:center;gap:12px;padding:14px 10px}
 .fine{font-size:14px;line-height:1.55}.say .fine{margin-top:10px;color:#dcc6f7}
 /* the shelf: a real row of links. The document never scrolls sideways, only this row does. */
 .row{position:relative;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:44px 24px 0;margin-top:112px;-webkit-overflow-scrolling:touch}.row::-webkit-scrollbar{display:none}
+/* the last book in view fades: the estate's sign that a row swipes */
+.row{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent)}
 .b{position:relative;flex:none;width:var(--w);height:var(--h);border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#0006,#fff3 22%,#fff0 45%,#0000 70%,#0005),var(--c);color:var(--t);text-decoration:none;box-shadow:0 -1px 0 #ffffff40 inset,0 1px 0 #ffffff4d inset;transform-origin:50% 100%}
 .b::before,.b::after{content:"";position:absolute;left:0;right:0;height:3px;border-block:1px solid var(--f)}.b::before{top:11px}.b::after{bottom:11px}
 .b span{position:absolute;inset:22px 0;writing-mode:vertical-rl;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:var(--w);letter-spacing:.01em}
@@ -102,3 +104,4 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding:20px 12px 36px;f
 footer{grid-template-columns:1fr auto auto;align-items:center;gap:12px 32px}.top{border-radius:40px;padding:36px 60px 44px}.top h1{font-size:56px}.km .top h1{font-size:40px}.list,.more{margin-left:60px;margin-right:60px}.legal{padding:0 60px;max-width:52em}}
 @media(prefers-reduced-motion:reduce){.dots i{animation:none}}
 @media(max-width:350px){.nm{font-size:18px;gap:6px}.lg a{padding-left:9px;padding-right:9px}}
+.dev a,.legal-versions a{display:inline-block;padding:4px 0}
