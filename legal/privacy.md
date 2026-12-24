@@ -18,11 +18,11 @@ The words you type are sent to us to find the papers. They are used for that one
 
 ## When an AI assistant uses the library
 
-When an AI assistant uses corpus.333.eco/mcp, we count the request: which tool, which paper, the name of the app, the country and the name of the network. A company that runs its own network is named by it. We keep the words of a search only when it finds nothing, to learn what is missing. We don't keep your IP address, or anything that tells one person from another.
+When an AI assistant uses corpus.333.eco/mcp, we count the request: which tool, which paper, the name of the app, the country and the name of the network. A company that runs its own network is named by it. We also count how many results it got, whether it worked, how long it took, and the version numbers involved. We keep the words of a search only when it finds nothing, to learn what is missing. We don't keep your IP address, or anything that tells one person from another.
 
 We also count, in the same way, each time an app or another website reads the library's lists, such as corpus.333.eco/manifest.json. Cloudflare deletes these counts after a period it sets.
 
-When an assistant connects, a short note goes to our own counter at thonly.org: the name and version of the app, and the country. If the library fails to load, a note says so, with the error. These notes can reach the administrator's phone, and they have no set deletion date.
+When an assistant connects, a short note goes to our own counter at thonly.org: the name of the app, the version numbers and the country. If the library fails to load, a note says so, with the error. These notes can reach the administrator's phone, and they have no set deletion date.
 
 ## If you send a report
 
