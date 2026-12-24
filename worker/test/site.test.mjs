@@ -61,6 +61,10 @@ test("results: every paper that holds the words, newest first, escaped, and held
     const held = site.papers.find((p) => p.h);
     if (held) assert.match((await w.go(...ask(held.t.split(/[:—]/)[0].trim()))).text, /class="pill">Not yet archived/);
     const x = (await w.go(...ask('<img src=x onerror="1">'))).text; assert.ok(!x.includes("<img src=x"));
+    // A name with its mark: written small in the text, untouched in the box and in a book's own attributes.
+    const ma = await w.go(...ask("Miss Aquarius℠")); assert.ok(ma.text.includes('value="Miss Aquarius℠"')); assert.match(ma.text, /<span class="sm">℠/);
+    const { home, page } = await import("../site/templates.mjs"), odd = { ...site.papers[0], t: "Letters to Miss Aquarius℠" };
+    const shelf = page({ lang: "en", path: "/", main: home([odd, ...site.papers.slice(1)], "en"), files: site.names }); assert.ok(shelf.includes('title="Letters to Miss Aquarius℠"')); assert.ok(!/="[^"]*<span/.test(shelf));
     assert.match((await w.go(...ask("metta"))).text, /<mark>mettā/i);
     assert.match((await w.go(...ask("មិនមាន", "/km/search"))).text, /<html lang="km"/);
     assert.equal((await w.go(...ask("   "))).status, 303);

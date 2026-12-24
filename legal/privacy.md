@@ -18,7 +18,7 @@ The words you type are sent to us to find the papers. They are used for that one
 
 ## When an AI assistant uses the library
 
-When an AI assistant uses corpus.333.eco/mcp, we count the request: which tool, which paper, the name of the app, the country and the name of the network. A company that runs its own network is named by it. We also count how many results it got, whether it worked, how long it took, and the version numbers involved. We keep the words of a search only when it finds nothing, to learn what is missing. We don't keep your IP address, or anything that tells one person from another.
+When an AI assistant uses corpus.333.eco/mcp, we count the request: which tool, which paper, the name of the app, the country and the name of the network. A company that runs its own network is named by it. We also count how many results it got, whether it worked, how long it took, and the version numbers involved. We keep the words of a search only when it finds nothing, to learn what is missing. We don't keep your IP address, and we don't give you or your assistant a number or a name to follow you by. What an assistant asks for by name is kept as it was sent, so please don't let it send us private words.
 
 We also count, in the same way, each time an app or another website reads the library's lists, such as corpus.333.eco/manifest.json. Cloudflare deletes these counts after a period it sets.
 
@@ -31,7 +31,7 @@ You can tell us that something is missing or broken, with the library's own repo
 ## Who else handles data
 
 - **Cloudflare** serves this site and handles each request, including the address it came from, under its own privacy policy. It also stores the counts and the reports.
-- **Google** runs the counter at thonly.org (Firebase), which keeps the notes described above.
+- **Google** runs the counter at thonly.org (Firebase), in the United States, which keeps the notes described above.
 
 We do not sell anything we keep, or use it for advertising.
 

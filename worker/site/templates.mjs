@@ -16,7 +16,8 @@ const dateOf = (iso, lang) => {
     return lang === "km" ? s.replace(/\d/g, (x) => KM[x]) : s;
 };
 // "aquarius℠" never breaks across a line, and the service mark is set small.
-const marks = (html) => html.replace(/(Miss Aquarius)℠/g, '<span class="nb">$1<span class="sm">℠</span></span>');
+// ⛔ In text only: the same words can stand in a search box's value or a book's title attribute, where a tag would break the page.
+const marks = (html) => html.replace(/>[^<]+/g, (text) => text.replace(/(Miss Aquarius)℠/g, '<span class="nb">$1<span class="sm">℠</span></span>'));
 const noStop = (s) => s.replace(/[.។]$/, "");
 
 /** The search box. A real form, so it works with no script, and POST, so the words are never in an address. */
@@ -109,7 +110,7 @@ export function page({ lang, path = null, title, about = "", main, files, twin =
 <title>${esc(title ? full : card[0])}</title>
 ${path === null ? "" : `<meta name="description" content="${esc(about || card[1])}">\n`}${meta}<meta name="theme-color" content="#fbf8ff" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#0e0820" media="(prefers-color-scheme:dark)">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">

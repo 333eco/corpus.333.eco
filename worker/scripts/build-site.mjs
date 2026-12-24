@@ -90,7 +90,7 @@ for (const s of SHELVES) if (!papers.some((p) => p.s === s)) die(`the shelf "${s
 /* ---- the files ---- */
 rmSync(OUT, { recursive: true, force: true });
 const files = {}, FOREVER = "public, max-age=31536000, immutable", PAGE = "public, max-age=0, must-revalidate", DAY = "public, max-age=86400";
-const TYPE = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", html: "text/html; charset=utf-8", txt: "text/plain; charset=utf-8", xml: "application/xml; charset=utf-8", webmanifest: "application/manifest+json", png: "image/png" };
+const TYPE = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", html: "text/html; charset=utf-8", txt: "text/plain; charset=utf-8", xml: "application/xml; charset=utf-8", webmanifest: "application/manifest+json", png: "image/png", svg: "image/svg+xml", ico: "image/x-icon" };
 const put = (path, name, body, cache) => {
     const f = join(OUT, name), b = Buffer.from(body);
     mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, b);
@@ -132,11 +132,15 @@ put("/sitemap.xml", "sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<url
 put("/robots.txt", "robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`, DAY);
 const en = WORDS.en;
 put("/llms.txt", "llms.txt", `# The Corpus\n\n> ${en.lede}\n\n${en.askp} ${en.free}\n\n- MCP server (Streamable HTTP): ${ORIGIN}/mcp\n- Claude Code: \`claude mcp add --transport http corpus ${ORIGIN}/mcp\`\n- On your own computer: \`npx @333eco/corpus\`. ${en.own2}\n- The server describing itself, as JSON: ${ORIGIN}/about.json\n- Every paper's fingerprint, license and address, as JSON: ${ORIGIN}/provenance.json\n- What the index holds, leaves out and is waiting on, as JSON: ${ORIGIN}/manifest.json\n- ${en.tools}: https://thonly.org/research/mcp\n\n## ${en.shelves}\n\n${SHELVES.map((s) => `- [${en.sh[s][0]}](${ORIGIN}/shelf/${s}): ${en.sh[s][1]}`).join("\n")}\n\n## ${en.check}\n\n${en.ck.map(([a, b]) => `- ${a} ${b}`).join("\n")}\n- ${en.ckb}: https://explorer.333.eco/corpus\n\n${en.lim[0]} ${en.lim[1]}\n`, DAY);
-put("/site.webmanifest", "site.webmanifest", JSON.stringify({ name: "The Corpus", short_name: "The Corpus", start_url: "/", display: "browser", background_color: "#fbf8ff", theme_color: "#fbf8ff", icons: [192, 512].map((n) => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png" })) }), DAY);
-// Drawn once and kept in git (scripts/build-icons.py, scripts/build-og.mjs), so they are listed, not copied.
-for (const f of ["favicon-96x96.png", "apple-touch-icon.png", "icon-192.png", "og-en.png", "og-km.png"]) {
+put("/site.webmanifest", "site.webmanifest", JSON.stringify({ name: "The Corpus", short_name: "The Corpus", start_url: "/", display: "browser", background_color: "#fbf8ff", theme_color: "#fbf8ff", icons: [192, 512].map((n) => ({ src: n === 192 ? "/icon-192.png" : "/page-512.png", sizes: `${n}x${n}`, type: "image/png" })) }), DAY);
+// Drawn once and kept in git, so they are listed, not copied. The page wears the logo of THonly, which keeps these papers;
+// /favicon.svg and /icon-512.png stay the MCP server's icon, which its registry entry names.
+for (const f of ["icon.svg", "favicon.ico", "favicon-96x96.png", "apple-touch-icon.png", "icon-192.png", "page-512.png", "og-en.png", "og-km.png"]) {
     if (!existsSync(join(BASE, "public", f))) die(`public/${f} is missing`);
-    files[`/${f}`] = { file: f, type: TYPE.png, cache: DAY, sha: sha(readFileSync(join(BASE, "public", f))) };
+    files[`/${f}`] = { file: f, type: TYPE[f.split(".").pop()], cache: DAY, sha: sha(readFileSync(join(BASE, "public", f))) };
 }
 writeFileSync(join(OUT, "site.json"), JSON.stringify({ index: indexSha, source: sourceSha, version: index.package_version, names, files, papers }));
+// The page says no outside reader has reviewed these papers. "published" is what a paper is called once one has.
+const reviewed = index.documents.filter((d) => d.status === "published").map((d) => d.slug);
+if (reviewed.length) console.warn(`build-site: ⚠️ ${reviewed.join(", ")} now "published", so a person has reviewed it: change "No outside reader has reviewed these papers yet" (site/words.mjs, lim, both languages)`);
 console.log(`build-site: ${Object.keys(files).length} files, ${papers.length} papers on the shelf (${held.length} held), from @333eco/corpus@${index.package_version}`);

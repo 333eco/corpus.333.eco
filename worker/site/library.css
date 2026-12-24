@@ -40,7 +40,7 @@ header{display:flex;align-items:center;gap:12px;padding:14px 10px}
 .find .dots{display:none}.find .busy svg{display:none}.find .busy .dots{display:flex;gap:4px}.dots i{width:6px;height:6px;border-radius:9px;background:currentColor;animation:dot 1s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dot{0%,60%,100%{transform:none}30%{transform:translateY(-5px)}}
 .fine{font-size:14px;line-height:1.55}.say .fine{margin-top:10px;color:#dcc6f7}
 /* the shelf: a real row of links. The document never scrolls sideways, only this row does. */
-.row{position:relative;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:44px 24px 0;margin-top:112px;-webkit-overflow-scrolling:touch}.row::-webkit-scrollbar{display:none}
+.row{position:relative;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:44px 24px 0;margin-top:112px;-webkit-overflow-scrolling:touch}.row::-webkit-scrollbar{display:none}.row:after{content:"";flex:0 0 26px}
 /* the last book in view fades: the estate's sign that a row swipes */
 .row{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent)}
 .b{position:relative;flex:none;width:var(--w);height:var(--h);border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#0006,#fff3 22%,#fff0 45%,#0000 70%,#0005),var(--c);color:var(--t);text-decoration:none;box-shadow:0 -1px 0 #ffffff40 inset,0 1px 0 #ffffff4d inset;transform-origin:50% 100%}
