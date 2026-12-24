@@ -35,8 +35,21 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = true
 
+# ⛔ INVOCATION LOGS STAY OFF. They store every request's address and headers, and Cloudflare's docs say
+# those can include the caller's IP address (`cf-connecting-ip`), kept up to 7 days. This server says in
+# public that it keeps none, so the setting has to make that true (founder 2026-12-23). They default to ON
+# whenever observability is enabled, so the line below is load-bearing. What the code logs itself, and
+# uncaught errors, still arrive.
 [observability]
 enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+# Traces hold the request's address too.
+[observability.traces]
+enabled = false
 
 # ⭐ COUNTING LIVES HERE, NOT IN THE NOTIFICATION CHANNEL. Analytics Engine takes
 # one data point per JSON-RPC call — free, same-datacenter, written inside
