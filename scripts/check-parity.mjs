@@ -319,7 +319,7 @@ const SAME = [
     const page = (await call("resources/read", { uri: READER_URI })).result?.contents?.[0], old = (await call("resources/read", { uri: "ui://corpus/reader-000000000000.html" })).result?.contents?.[0];
     if (page?.mimeType !== "text/html;profile=mcp-app" || !page.text.startsWith("<!doctype html>") || old?.text !== page.text) fail("the screen's page is not served, or an older address no longer gets today's");
     if (/\bsrc="https?:|<link\b|@import|\burl\(|\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(page.text)) fail("the screen's page reaches for something outside itself");
-    for (let cursor; ;) { const r = (await call("resources/list", cursor ? { cursor } : {})).result; if (r.resources.some((x) => x.uri.startsWith("ui:"))) fail("the screen's page is listed among the papers"); if (!(cursor = r.nextCursor)) break; }
+    for (let cursor; ;) { const r = (await call("resources/list", cursor ? { cursor } : {})).result; if (r.resources.some((x) => x.uri.startsWith("ui:"))) fail("the screen's page is listed among the papers"); if (r.resources.some((x) => x.annotations?.lastModified !== undefined)) fail("a paper carries lastModified: a bare day there makes the newest clients refuse the whole list"); if (!(cursor = r.nextCursor)) break; }
     let long = 0;
     for (const d of corpusJson.documents) {
         const parts = []; let n = 1;

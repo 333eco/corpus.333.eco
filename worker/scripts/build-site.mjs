@@ -112,7 +112,10 @@ const names = { css: hashed("", "library.css", css), readcss: hashed("", "reader
 const md = readFileSync(join(REPO, "legal", "privacy.md"), "utf8"), clauses = JSON.parse(readFileSync(join(REPO, "legal", "clauses.json"), "utf8"));
 const policy = `<div class="legal" lang="en">${fragment({ host: "corpus.333.eco", doc: "privacy", md, clauses })}</div>`;
 const PAGES = [], differ = checkAll(index.documents); // every word, sign, list number and link of every paper, compared with its source
-if (differ.length) die(`the reader would not show ${differ.length} thing(s) as written:\n  ${differ.slice(0, 5).join("\n  ")}`);
+// A star left in the text may be the author's own (a footnote's), so it is told and never stops a paper from going out.
+const stars = differ.filter((m) => / a star that /.test(m)), wrong = differ.filter((m) => !stars.includes(m));
+for (const m of stars) console.warn(`build-site: look at ${m}`);
+if (wrong.length) die(`the reader would not show ${wrong.length} thing(s) as written:\n  ${wrong.slice(0, 5).join("\n  ")}`);
 const facts = index.documents.map((d) => [d, factsOf(d)]);
 for (const lang of ["en", "km"]) {
     const t = WORDS[lang], at = lang === "km" ? "/km" : "";

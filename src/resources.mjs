@@ -50,15 +50,14 @@ export const resourceEntry = (d) => ({
         (d.provenance.doi ? ` · doi:${d.provenance.doi}` : "") +
         (d.subtitle ? ` — ${d.subtitle}` : ""),
     mimeType: mime(d),
-    // ⚠️ `lastModified` carries the document's own date and NOTHING MORE PRECISE.
-    // ISO 8601 permits a date alone, and inventing "T00:00:00Z" would assert a
-    // time this corpus does not record — a small lie in a provenance server.
+    // ⛔ No `lastModified`. The standard wants a full time there, and its newest client refuses the WHOLE list over a bare day (found
+    // 2026-12-24; it was sent so until then). Adding "T00:00:00Z" would assert a time this corpus does not record, a small lie in a
+    // provenance server. The document's own date is in the description, just above.
     annotations: {
         audience: ["user", "assistant"],
         // Anchored papers rank above unanchored scaffold: a consumer choosing
         // among 140 documents should meet the ones with proofs first.
-        priority: d.provenance.doi ? 0.9 : d.provenance.opentimestamps ? 0.6 : 0.4,
-        ...(d.date ? { lastModified: d.date } : {})
+        priority: d.provenance.doi ? 0.9 : d.provenance.opentimestamps ? 0.6 : 0.4
     }
 });
 

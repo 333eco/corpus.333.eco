@@ -2,10 +2,12 @@
 // It asks its app for everything, through the `reader` tool, and loads nothing from an address. What a person does here is written down
 // nowhere by us: the Worker keeps no row for `reader`.
 const root = document.documentElement, app = q("#app"), dark = matchMedia("(prefers-color-scheme:dark)"), waiting = new Map();
-let ctx = {}, count = 0, lang = "en", full = false, whole = false, turn = 0, st = { view: "wait" }, listed = null;
+let ctx = {}, can = null, count = 0, lang = "en", full = false, whole = false, turn = 0, st = { view: "wait" }, listed = null;
 const keep = (v) => { try { if (v === undefined) return localStorage.getItem("corpus-lang"); localStorage.setItem("corpus-lang", v); } catch { return null; } };
 const post = (m) => parent.postMessage({ jsonrpc: "2.0", ...m }, "*");
-const request = (method, params) => { const id = ++count; post({ id, method, params }); return new Promise((ok, no) => { waiting.set(id, { ok, no }); setTimeout(() => { if (waiting.delete(id)) no(new Error("no answer")); }, 45000); }); };
+// An app says what it can do. One that didn't name a thing is still asked, but not waited for long: the reader gets the paper's address instead.
+const patience = (method) => (!can ? 45000 : method === "tools/call" && !can.serverTools ? 6000 : method === "ui/open-link" && !can.openLinks ? 1000 : 45000);
+const request = (method, params) => { const id = ++count; post({ id, method, params }); return new Promise((ok, no) => { waiting.set(id, { ok, no }); setTimeout(() => { if (waiting.delete(id)) no(new Error("no answer")); }, patience(method)); }); };
 addEventListener("message", (e) => {
     const m = e.data; if (e.source !== parent || !m || m.jsonrpc !== "2.0") return;
     if (m.id !== undefined && !m.method) { const w = waiting.get(m.id); if (w) { waiting.delete(m.id); m.error ? w.no(new Error(m.error.message)) : w.ok(m.result); } return; }
@@ -100,7 +102,7 @@ for (const [family, more, b64] of FONTS) try { document.fonts.add(new FontFace(f
     tongue(); look(); draw();
     try {
         const r = await request("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "corpus.333.eco", version: "1" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] } });
-        Object.assign(ctx, r.hostContext ?? {}); full = ctx.displayMode === "fullscreen"; tongue(); look(); draw(); post({ method: "ui/notifications/initialized", params: {} });
+        can = r.hostCapabilities ?? null; Object.assign(ctx, r.hostContext ?? {}); full = ctx.displayMode === "fullscreen"; tongue(); look(); draw(); post({ method: "ui/notifications/initialized", params: {} });
         const size = () => { if (!full) post({ method: "ui/notifications/size-changed", params: { width: root.scrollWidth, height: Math.ceil(app.getBoundingClientRect().height) } }); }; new ResizeObserver(size).observe(app); size();
     } catch { st = { view: "failed", again: () => location.reload() }; draw(); }
 })();
