@@ -10,7 +10,7 @@
 .cover::before{content:"";position:absolute;inset:12px 12px 12px 28px;border:1px solid var(--f);opacity:.45;border-radius:3px 20px 20px 3px;pointer-events:none}
 .cover>*{position:relative}.cover a{color:inherit}.cover .back{font-size:14px;margin-left:4px}
 .cover h1{font-size:40px;line-height:1.08;margin:30px 4px 0;overflow-wrap:break-word}.km .cover h1,.km .txt :is(h2,h3),.km .tag b,.km .list b{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.01em}.km .cover h1{line-height:1.15}
-.cover .sub{font:italic 400 20px/1.4 "Newsreader Text",serif;margin:12px 4px 0;opacity:.94;text-wrap:balance}.cover .by1{margin:26px 4px 0;font-weight:600}.cover .m1{margin:2px 4px 0;font-size:14px;line-height:1.6}
+.cover.long h1{font-size:28px;line-height:1.18}.cover .sub{font:italic 400 20px/1.4 "Newsreader Text",serif;margin:12px 4px 0;opacity:.94;text-wrap:balance}.cover .by1{margin:26px 4px 0;font-weight:600}.cover .m1{margin:2px 4px 0;font-size:14px;line-height:1.6}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}.ghost{background:none;color:var(--accent-ink);border:1px solid var(--line);gap:8px}.btn{gap:9px}.btn svg{flex:none}
 /* the text */
 .txt{max-width:680px;margin:28px auto 0;padding:0 12px;font:400 20px/1.62 "Newsreader Text",Georgia,serif;overflow-wrap:break-word}
@@ -29,7 +29,7 @@
 .mk{display:block;width:fit-content;font:400 14px/1.5 "IBM Plex Sans",sans-serif;color:var(--soft);background:var(--tint);border-radius:8px;padding:5px 11px;margin-bottom:8px}
 .lang{max-width:680px;margin:18px auto 0;padding:0 12px;color:var(--soft);font-size:14px}
 /* where you are, and the contents */
-.here{position:sticky;bottom:14px;z-index:5;width:fit-content;max-width:calc(100% - 24px);margin:26px auto 0;display:flex;align-items:center;gap:10px;min-height:48px;border:0;border-radius:99px;padding:8px 20px 8px 16px;background:var(--ink);color:var(--bg);font:600 14px/1.35 "IBM Plex Sans","Noto Sans Khmer",sans-serif;box-shadow:0 10px 30px #0b042066;cursor:pointer}.here span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.here{position:sticky;bottom:14px;z-index:5;width:fit-content;max-width:calc(100% - 24px);margin:26px auto 0;display:flex;align-items:center;gap:10px;min-height:48px;border:0;border-radius:99px;padding:8px 20px 8px 16px;background:var(--ink);color:var(--bg);font:600 14px/1.35 "IBM Plex Sans","Noto Sans Khmer",sans-serif;box-shadow:0 10px 30px #0b042066;cursor:pointer}.here.rest{visibility:hidden}.here span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet::backdrop{background:#0b0420a6}.sheet{position:fixed;inset:auto 0 0;margin:0;border:0;width:100%;max-width:none;max-height:78vh;flex-direction:column;background:var(--bg);color:var(--ink);border-radius:28px 28px 0 0;padding:18px 8px 0;box-shadow:0 -14px 50px #0b042080}
 .sheet[open]{display:flex}.sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:0 8px 8px 16px}.sheet h2{margin:0;font-size:28px}.toc{position:relative;list-style:none;padding:0 4px 24px;margin:0;overflow:auto;overscroll-behavior:contain}.toc a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:12px;color:inherit;text-decoration:none;line-height:1.4}.toc .l3 a{padding-left:30px;color:var(--soft);font-size:14px}.toc [aria-current]{background:var(--tint);color:var(--accent-ink);font-weight:600}
 .side{display:none}
@@ -40,6 +40,6 @@
 .wait{display:grid;place-content:center;justify-items:center;gap:16px;min-height:420px;color:var(--soft)}.wait .dots{display:flex;gap:7px;color:var(--accent)}.wait .dots i{width:9px;height:9px}
 .empty .row2{display:grid;gap:10px;justify-items:center;margin-top:18px}
 @media(min-width:760px){
-.cover{padding:44px 72px 48px 84px;border-radius:8px 40px 40px 8px}.cover::before{inset:18px 18px 18px 46px;border-radius:3px 28px 28px 3px}.cover h1{font-size:56px;line-height:1.04;max-width:16em}.cover .sub{max-width:36em}
+.cover{padding:44px 72px 48px 84px;border-radius:8px 40px 40px 8px}.cover::before{inset:18px 18px 18px 46px;border-radius:3px 28px 28px 3px}.cover h1{font-size:56px;line-height:1.04;max-width:16em}.cover.long h1{font-size:40px;line-height:1.1}.cover .sub{max-width:36em}
 .book{display:grid;grid-template-columns:280px minmax(0,680px);gap:0 72px;justify-content:center;margin-top:24px}.side{display:block;position:sticky;top:24px;align-self:start;max-height:92vh;overflow:auto;padding-top:28px}.side h2{font-size:16px!important;margin:0 0 6px 12px;font-family:"IBM Plex Sans","Noto Sans Khmer",sans-serif;letter-spacing:0}.side .toc a{font-size:14px;min-height:36px;padding:7px 12px}
 .book .txt,.book .about,.book .said,.book .lang{margin-left:0;margin-right:0;max-width:none}.book .here,.bar .toc-btn{display:none}.about h2{font-size:28px}}

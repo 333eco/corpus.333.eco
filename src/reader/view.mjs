@@ -15,7 +15,7 @@ const who = (p, t) => esc(p.by.replace(/ · /g, t.and));
 /* ---- a paper ---- */
 export const cover = (p, lang, back = "") => {
     const t = wordsFor(lang);
-    return `<section class="cover ${p.s}">${back}<h1 lang="en" tabindex="-1">${esc(p.t)}</h1>${p.n && p.s !== "letters" ? `<p class="sub" lang="en">${esc(p.n)}</p>` : ""}<p class="by1">${t.by.replace("%s", () => who(p, t))}</p><p class="m1">${t.sh[p.s][0]} · ${dateOf(p.d, lang)}<br>${t[p.st]}</p></section>`;
+    return `<section class="cover ${p.s}${p.t.length > 60 ? " long" : ""}">${back}<h1 lang="en" tabindex="-1">${esc(p.t)}</h1>${p.n && p.s !== "letters" ? `<p class="sub" lang="en">${esc(p.n)}</p>` : ""}<p class="by1">${t.by.replace("%s", () => who(p, t))}</p><p class="m1">${t.sh[p.s][0]} · ${dateOf(p.d, lang)}<br>${t[p.st]}</p></section>`;
 };
 export const bar = (lang, heads) => { const t = wordsFor(lang); return `<div class="bar">${heads.length ? `<button type="button" class="btn ghost toc-btn" data-toc>${ICON.menu}${t.toc}</button>` : ""}<a class="btn ghost" href="#about-this-paper">${ICON.check}${t.check}</a></div>`; };
 const toc = (heads) => `<ul class="toc" lang="en">${heads.map(([n, h, id]) => `<li class="l${Math.min(4, n)}"><a href="#${esc(id)}">${esc(h)}</a></li>`).join("")}</ul>`;

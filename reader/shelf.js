@@ -8,7 +8,7 @@ function wireShelf(row, tag) {
         row.parentElement.classList.remove("lean");
         was?.classList.remove("out"); if (was) was.tabIndex = -1;
         b.classList.add("out"); b.tabIndex = 0;
-        tag.href = b.href; one("b", tag).textContent = b.title; one("time", tag).textContent = b.dataset.d;
+        tag.setAttribute("href", b.getAttribute("href")); one("b", tag).textContent = b.title; one("time", tag).textContent = b.dataset.d;
         one(".s", tag).textContent = b.dataset.s; one(".dot", tag).className = `dot ${b.dataset.k}`; one(".pill", tag).hidden = !b.classList.contains("held");
     };
     const show = (b) => { const l = b.offsetLeft - 60, r = b.offsetLeft + b.offsetWidth + 60 - row.clientWidth; if (row.scrollLeft > l) row.scrollLeft = l; else if (row.scrollLeft < r) row.scrollLeft = r; };

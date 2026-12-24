@@ -16,6 +16,32 @@ const ITEM = /^(\s*)([-*+]|\d{1,4}[.)])(\s+)(.*)$/, FENCE = /^\s*(`{3,}|~{3,})/,
 const indent = (l) => /^\s*/.exec(l)[0].length;
 const plainOf = (html) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
+/**
+ * Italics and bold, by CommonMark's own rule for runs of * and _: a run opens or closes by what stands on each side of it, and each closer
+ * pairs with the nearest opener. Shortcuts with patterns lose an italic word inside an italic sentence. Works on escaped text.
+ */
+function emphasis(s) {
+    const parts = s.split(/(\*+|_+)/), runs = [], space = (c) => !c || /\s/.test(c), sign = (c) => /[^\p{L}\p{M}\p{N}\s\ue000\ue001]/u.test(c);
+    for (let i = 1; i < parts.length; i += 2) {
+        const a = [...(parts[i - 1] || (i > 1 ? parts[i - 2] : ""))].at(-1) ?? "", b = [...(parts[i + 1] || parts[i + 2] || "")][0] ?? "", c = parts[i][0];
+        const left = !space(b) && (!sign(b) || space(a) || sign(a)), right = !space(a) && (!sign(a) || space(b) || sign(b));
+        runs.push({ i, c, n: parts[i].length, all: parts[i].length, before: "", after: "", open: c === "*" ? left : left && (!right || sign(a)), close: c === "*" ? right : right && (!left || sign(b)) });
+    }
+    for (let k = 0; k < runs.length; k++) {
+        const z = runs[k];
+        while (z.close && z.n) {
+            let o = k - 1; for (; o >= 0; o--) { const x = runs[o]; if (x.c === z.c && x.open && x.n && !((x.close || z.open) && (x.all + z.all) % 3 === 0 && (x.all % 3 || z.all % 3))) break; }
+            // Beyond CommonMark: *with roman* words *inside*. A star before a stop, with nothing to close, starts the italics again.
+            if (o < 0) { if (z.c === "*" && z.n === z.all && /^[.,;:]/.test(parts[z.i + 1])) z.open = true; break; }
+            const x = runs[o], two = x.n > 1 && z.n > 1, tag = two ? "strong" : "em"; x.n -= two ? 2 : 1; z.n -= two ? 2 : 1;
+            x.after = `<${tag}>${x.after}`; z.before += `</${tag}>`;
+            for (let m = o + 1; m < k; m++) runs[m].open = runs[m].close = false; // what stands between a pair can't pair across it
+        }
+    }
+    for (const r of runs) parts[r.i] = r.before + r.c.repeat(r.n) + r.after;
+    return parts.join("");
+}
+
 /** `home` is the paper's own page, for an address written without a site. `wide` names, for a screen reader, a box that moves sideways. */
 export function renderPaper(text, { home = "https://thonly.org/", title = "", wide = "" } = {}) {
     const heads = [], used = new Map(), hashes = [];
@@ -33,9 +59,7 @@ export function renderPaper(text, { home = "https://thonly.org/", title = "", wi
             .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, (_, u) => hold(`<a href="${esc(u)}">${esc(u)}</a>`))
             .replace(/<(sub|sup)>(.*?)<\/\1>/g, (_, t, c) => hold(`<${t}>`) + c + hold(`</${t}>`))
             .replace(/\[((?:[^[\]]|\[[^[\]]*\])+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)/g, (all, label, to) => { const u = address(to); return u === null ? all : hold(`<a href="${esc(u)}">`) + label + hold("</a>"); });
-        s = esc(s)
-            .replace(/\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*/g, "<strong><em>$1</em></strong>").replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, "<strong>$1</strong>").replace(/(?<!\*)\*(?=[^\s*])([^*]+?)(?<=\S)\*(?!\*)/g, "<em>$1</em>")
-            .replace(/(?<![\p{L}\p{N}/_])___(?=\S)(.+?)(?<=\S)___(?![\p{L}\p{N}_])/gu, "<strong><em>$1</em></strong>").replace(/(?<![\p{L}\p{N}/_])__(?=\S)(.+?)(?<=\S)__(?![\p{L}\p{N}_])/gu, "<strong>$1</strong>").replace(/(?<![\p{L}\p{N}/_])_(?=[^\s_])(.+?)(?<=[^\s_])_(?![\p{L}\p{N}_])/gu, "<em>$1</em>");
+        s = emphasis(esc(s));
         while (/\ue000\d+\ue001/.test(s)) s = s.replace(/\ue000(\d+)\ue001/g, (_, i) => kept[i]);
         return s;
     };

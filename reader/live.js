@@ -23,6 +23,7 @@ function whereYouAre(top = 120) {
     removeEventListener("scroll", watching); const heads = all(".txt :is(h2,h3,h4,h5,h6)[id]"), label = q(".here span"), first = label?.textContent; let at, due = false;
     const look = () => {
         due = false; let now = null; for (const h of heads) { if (h.getBoundingClientRect().top > top) break; now = h; }
+        if (label) label.parentElement.classList.toggle("rest", (q(".about")?.getBoundingClientRect().top ?? Infinity) < innerHeight * .7); // the text has ended
         if (now === at) return; at = now;
         if (label) { label.textContent = now ? now.textContent : first; label.lang = now ? "en" : ""; }
         for (const a of all(".toc a")) { const on = now && a.getAttribute("href") === `#${now.id}`; on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); if (on) keepInView(a, a.closest(".side")); }

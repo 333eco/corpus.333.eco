@@ -81,6 +81,12 @@ test("nothing in a paper can run, or lead anywhere but the Web, a letter or the 
         for (const [, to] of html.matchAll(/href="([^"]*)"/g)) assert.match(to, /^(https?:|mailto:|#)/, t);
     }
 });
+test("italics and bold nest as they were written", () => {
+    const is = (t, h) => assert.equal(renderPaper(t).html, `<p>${h}</p>`, t);
+    is("*a *b* c*", "<em>a <em>b</em> c</em>"); is("**a / *b***", "<strong>a / <em>b</em></strong>"); is("***a***", "<em><strong>a</strong></em>"); is("*(a \"b *c* d.\" e.)*", "<em>(a &quot;b <em>c</em> d.&quot; e.)</em>");
+    is("*on* bank *and* banker*. It is law.*", "<em>on</em> bank <em>and</em> banker<em>. It is law.</em>"); is("a 2026*/x, b 2026*/y", "a 2026*/x, b 2026*/y");
+    is("snake_case_name and 2 * 3 * 4", "snake_case_name and 2 * 3 * 4"); is("web/2026*/x and *Wallpaper\\**", "web/2026*/x and <em>Wallpaper*</em>"); is("__a__ _b_", "<strong>a</strong> <em>b</em>");
+});
 test("a list keeps the number its author wrote, and a heading the address papers use", () => {
     assert.match(renderPaper("26. a\n27. b\n\ntext\n\n28. c").html, /value="26".*value="27"[\s\S]*value="28"/);
     assert.equal(anchor("2 · The State of Theravāda"), "2--the-state-of-theravada");
