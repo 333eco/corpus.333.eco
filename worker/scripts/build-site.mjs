@@ -72,7 +72,7 @@ for (const { repo, path, provenance: { source_url: u } } of index.documents) if 
 const held = await Promise.all((index.manifest?.held_documents ?? []).map(async (x) => {
     const base = bases.get(x.repo) ?? die(`${x.slug}: no public address for ${x.repo}`);
     let text;
-    for (let i = 0; i < 3 && text === undefined; i++) text = await fetch(base + x.path, { signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r.text() : undefined)).catch(() => undefined);
+    for (let i = 0; i < 4 && text === undefined; i++, text === undefined && await new Promise((r) => setTimeout(r, 1500 * i))) text = await fetch(base + x.path, { signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r.text() : undefined)).catch(() => undefined);
     if (text === undefined) die(`${x.slug}: its front matter could not be read from ${base + x.path}`);
     const fm = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? die(`${x.slug}: no front matter`);
     const get = (k) => (new RegExp(`^${k}:\\s*(.*)$`, "m").exec(fm)?.[1] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").replace(/\\"/g, '"');
