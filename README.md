@@ -67,6 +67,8 @@ manufactured on a schedule.
 | `list_predictions` | the research program's pre-registered predictions, with falsifiers and status |
 | `get_prediction` | one prediction, plus the provenance envelope of the paper that registered it |
 | `get_program` | the program's hard core, chapters, stopping rule and count reconciliation, verbatim |
+| `show_paper` | the paper opened on a screen inside the chat, at the words being looked for if any; the model gets a short card and the paper's address |
+| `show_papers` | a list or a shelf of papers on that screen; the model gets their titles and addresses |
 
 ⭐ **`search_corpus` matches the phrase first, then all terms.** An exact substring hit
 always wins and ranks above everything else — which keeps `B-Heart` and `Re-Tip` precise,
@@ -164,7 +166,26 @@ and the build refuses to emit one that is not — a field must match a *complete
 cell of its source, because a fragment of a cell is still a substring of it.
 
 The program tools appear only when the index carries a program block. An index
-built over a corpus without one advertises five tools, not eight.
+built over a corpus without one leaves those three out.
+
+### Reading in the chat
+
+`show_paper` and `show_papers` draw a screen in apps that support
+[MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview); everywhere else the same answer is plain text with a
+link to the paper at `corpus.333.eco/read/<slug>`. Only these two carry a screen: the tools a model uses to read, quote
+and check stay as they were. A third tool, `reader`, is the screen's own (`visibility: ["app"]`): it fetches a paper in parts as
+the reader opens it, and ⛔ **nothing is recorded when it is called** — what a person taps, opens or looks for on that
+screen has no storage path. The `/read` web pages record nothing either.
+
+- **The screen is one file** (`src/reader/page.mjs`), built by `scripts/build-reader.mjs` from `reader/`, its fonts inside it.
+  It asks no other host for anything and works under the standard's strict default policy.
+- **One renderer draws both** (`src/reader/render.mjs`): the screen in a chat and the web page. A paper's own HTML never
+  runs; it is shown as text. A list keeps the numbers its author gave it.
+- ⭐ **The words are checked, not trusted.** `scripts/reader-words.mjs` reads every paper by a second route and
+  compares its words, signs, list numbers and links with what the renderer drew; the site's build fails on one that differs.
+- ⛔ **The screen never says a paper "matches its fingerprint".** What is drawn is the text, and the fingerprint is of the
+  file; the page says so and links to the check.
+- The two together: `node scripts/build-reader.mjs --check` fails if the file is older than its source.
 
 ## Resources
 
