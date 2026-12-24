@@ -18,7 +18,7 @@ Our server passes each count to our own counter at thonly.org. It usually also s
 
 ## In your browser
 
-Your language and your light or dark choice, if you choose them with the buttons on a page (`corpus-lang`, `corpus-theme`). They never leave your browser.
+Your language and your light or dark choice, if you choose them with the buttons on a page (`corpus-lang`, `corpus-theme`). They stay in your browser, though the address of a page you open shows which language it is in.
 
 ## The search box
 
