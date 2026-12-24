@@ -15,7 +15,7 @@ const who = (p, t) => small(esc(p.by.replace(/ · /g, t.and)));
 /* ---- a paper ---- */
 export const cover = (p, lang, back = "") => {
     const t = wordsFor(lang);
-    return `<section class="cover ${p.s}${p.t.length > 60 ? " long" : ""}">${back}<h1 lang="en" tabindex="-1">${small(esc(p.t))}</h1>${p.n && p.s !== "letters" ? `<p class="sub" lang="en">${small(esc(p.n))}</p>` : ""}<p class="by1">${t.by.replace("%s", () => who(p, t))}</p><p class="m1">${t.sh[p.s][0]} · ${dateOf(p.d, lang)}<br>${t[p.st]}</p></section>`;
+    return `<section class="cover ${p.s}${p.t.length > 60 ? " long" : ""}">${back}<h1 lang="en" tabindex="-1">${small(esc(p.t))}</h1>${p.n && p.s !== "letters" ? `<p class="sub" lang="en">${small(esc(p.n))}</p>` : ""}<p class="by1">${t.by.replace("%s", () => who(p, t))}</p><p class="m1">${t.sh[p.s][0]} · ${dateOf(p.d, lang)}<br>${t[p.st]}${p.h ? `<br>${t.held}` : ""}</p></section>`;
 };
 export const bar = (lang, heads) => { const t = wordsFor(lang); return `<div class="bar">${heads.length ? `<button type="button" class="btn ghost toc-btn" data-toc>${ICON.menu}${t.toc}</button>` : ""}<a class="btn ghost" href="#about-this-paper">${ICON.check}${t.check}</a></div>`; };
 const toc = (heads) => `<ul class="toc" lang="en">${heads.map(([n, h, id]) => `<li class="l${Math.min(4, n)}"><a href="#${esc(id)}">${small(esc(h))}</a></li>`).join("")}</ul>`;
@@ -33,7 +33,7 @@ export const about = (p, lang, chat = false) => {
     const t = wordsFor(lang), bare = (u) => esc(u.replace("https://", "")), link = (u) => `<p><a href="${esc(u)}">${bare(u)}</a></p>`, c = citation(p);
     const fact = ([h, s], more = "") => `<div class="fact"><h3>${h}</h3><p>${s}</p>${more}</div>`;
     return `<section class="about" id="about-this-paper"><h2>${t.about}</h2>`
-        + fact(t.fp, `<code>${esc(p.sha)}</code><a class="btn" href="https://explorer.333.eco/corpus/${esc(p.g)}">${t.fpb}</a>`)
+        + fact(t.fp, `<code>${esc(p.sha)}</code>${p.h ? link(p.src) : `<a class="btn" href="https://explorer.333.eco/corpus/${esc(p.g)}">${t.fpb}</a>`}`)
         + (p.day ? fact(t.day) : "") + (p.doi ? fact(t.zen, link(`https://doi.org/${p.doi}`)) : "")
         + (p.name ? fact([t.name[0], t.name[1].replace("%s", () => who(p, t))]) : fact(t.free))
         + `<div class="fact"><h3>${t.cite}</h3><p class="cite" lang="en">${esc(c.by)}. <i>${esc(c.t)}</i>. ${c.d}. ${esc(c.u)}</p><button type="button" class="btn ghost" data-copy="${esc(`${c.by}. ${c.t}. ${c.d}. ${c.u}`)}">${t.copy}</button></div>`
@@ -41,8 +41,8 @@ export const about = (p, lang, chat = false) => {
 };
 
 /* ---- papers on a shelf, and in a list ---- */
-/** Where a paper opens. One that isn't in the index yet has only its own page. */
-export const hrefOf = (p, lang) => (p.h ? p.u : `${lang === "km" ? "/km" : ""}/read/${p.g}`);
+/** Where a paper opens: here, one that isn't archived yet too (founder 2026-12-24). */
+export const hrefOf = (p, lang) => `${lang === "km" ? "/km" : ""}/read/${p.g}`;
 export const pill = (t) => `<span class="pill">${t.held}</span>`;
 /** Each spine is a real paper. Its width follows the paper's length and its height its name, so it always looks the same. */
 const spine = (p, t, lang, first, href) => {

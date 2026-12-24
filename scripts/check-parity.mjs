@@ -218,11 +218,13 @@ async function stdioAnswers(calls) {
 }
 
 const tool = (name, args) => ({ method: "tools/call", params: { name, arguments: args } });
+const waiting = JSON.parse(corpusText).held[0];
 const { READER_URI } = await import(pathToFileURL(join(BASE, "src", "reader", "page.mjs")).href);
 const SAME = [
     ["show_paper", tool("show_paper", { slug: letter })],
     ["show_paper, words that are there", tool("show_paper", { slug: "the-water-cycle", find: "the river that reverses its course" })],
     ["show_paper, unknown slug", tool("show_paper", { slug: "no-such-document" })],
+    ...(waiting ? [["show_paper, not archived yet", tool("show_paper", { slug: waiting.slug, find: waiting.title })], ["reader, not archived yet", tool("reader", { slug: waiting.slug })], ["get_document, not archived yet", tool("get_document", { slug: waiting.slug })]] : []),
     ["show_papers, a shelf", tool("show_papers", { shelf: "letters" })],
     ["show_papers, a search", tool("show_papers", { query: "metta" })],
     ["show_papers, a miss", tool("show_papers", { query: "zzqx-nowhere" })],
@@ -321,12 +323,25 @@ const SAME = [
     if (/\bsrc="https?:|<link\b|@import|\burl\(|\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(page.text)) fail("the screen's page reaches for something outside itself");
     for (let cursor; ;) { const r = (await call("resources/list", cursor ? { cursor } : {})).result; if (r.resources.some((x) => x.uri.startsWith("ui:"))) fail("the screen's page is listed among the papers"); if (r.resources.some((x) => x.annotations?.lastModified !== undefined)) fail("a paper carries lastModified: a bare day there makes the newest clients refuse the whole list"); if (!(cursor = r.nextCursor)) break; }
     let long = 0;
-    for (const d of corpusJson.documents) {
+    for (const d of [...corpusJson.documents, ...corpusJson.held]) {
         const parts = []; let n = 1;
         for (let i = 0; i < n; i++) { const r = (await call("tools/call", { name: "reader", arguments: { slug: d.slug, part: i } })).result, v = JSON.parse(r.content[0].text); if (r.structuredContent) fail("reader carries structuredContent"); if (!i) n = v.parts; parts.push(v.text); long = Math.max(long, r.content[0].text.length); }
         if (parts.join("") !== d.text) fail(`reader's parts of ${d.slug} are not its text`);
         const s = (await call("tools/call", { name: "show_paper", arguments: { slug: d.slug } })).result;
         if (s.isError || s.structuredContent || !s.content[0].text.includes(d.provenance.sha256) || !s.content[0].text.includes(`https://corpus.333.eco/read/${d.slug}`) || s.content[0].text.length > 1500) fail(`show_paper's answer for ${d.slug} is missing its fingerprint or link, or is too long`);
+    }
+    // ⛔ A paper that isn't archived yet is shown to the person, marked, and handed over by nothing else.
+    const say = async (name, args) => (await call("tools/call", { name, arguments: args })).result, pages = [(await say("list_documents", {})).structuredContent.documents];
+    for (let cursor; ;) { const r = (await call("resources/list", cursor ? { cursor } : {})).result; pages.push(r.resources.map((x) => x.uri.replace("corpus://", ""))); if (!(cursor = r.nextCursor)) break; }
+    const all = JSON.stringify(pages);
+    if (!all.includes(`"${corpusJson.documents.at(-1).slug}"`)) fail("the listings were not read to their end");
+    if (corpusJson.held.map((d) => d.slug).sort().join() !== corpusJson.manifest.held_documents.map((d) => d.slug).sort().join()) fail("the held papers that can be shown are not the ones the manifest names");
+    for (const d of corpusJson.held) {
+        const t = (await say("show_paper", { slug: d.slug })).content[0].text, list = (await say("show_papers", { shelf: { "defensive-publications": "research", about: "essays" }[d.genre] ?? d.genre })).content[0].text;
+        if (!/^Not yet archived\.$/m.test(t) || /call get_document|explorer\.333\.eco|Archive copy/.test(t) || !t.includes(d.provenance.source_url.split("/").at(-1))) fail(`show_paper doesn't say ${d.slug} isn't archived yet, or offers what it hasn't got`);
+        if (list.includes(`/read/${d.slug}`) && !new RegExp(`Not yet archived\\n\\S+/read/${d.slug}$`, "m").test(list)) fail(`show_papers lists ${d.slug} unmarked`);
+        if (!JSON.parse((await say("reader", { slug: d.slug })).content[0].text).note) fail(`the screen's copy of ${d.slug} doesn't say it is for the person only`);
+        if (!(await say("get_document", { slug: d.slug })).isError || all.includes(`"${d.slug}"`) || JSON.stringify((await say("search_corpus", { query: d.title, limit: 200 })).structuredContent.results.map((r) => r.slug)).includes(`"${d.slug}"`)) fail(`${d.slug} isn't archived, and an assistant is given it`);
     }
     if (long > 100000) fail(`a part of a paper is ${long} characters`, "Apps cut a long answer.");
 }

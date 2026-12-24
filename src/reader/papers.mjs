@@ -23,6 +23,9 @@ export const factsOf = (d) => {
     const p = d.provenance; if (!Object.hasOwn(STATUS, d.status)) throw new Error(`${d.slug}: a status with no words ("${d.status}")`);
     return { ...cardOf(d), by: d.authors, st: STATUS[d.status], sha: p.sha256, ...(p.doi ? { doi: p.doi } : {}), ...(d.status === "living" && p.concept_doi ? { cite: p.concept_doi } : {}), ...(p.opentimestamps ? { day: 1 } : {}), ...(d.licence.attribution_required ? { name: 1 } : {}), lic: d.licence.id };
 };
+/** A paper that isn't archived yet: marked, and checked against its public file, since B-Explorer knows only the papers in the index. */
+export const heldCard = (d) => ({ ...cardOf(d), h: 1 });
+export const heldFacts = (d) => ({ ...factsOf(d), h: 1, src: d.provenance.source_url.replace(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\//, "https://github.com/$1/blob/$2/") });
 export const newestFirst = (papers) => papers.sort((a, b) => (a.d === b.d ? (a.g < b.g ? -1 : 1) : a.d < b.d ? 1 : -1));
 
 /** A passage as plain words: the paper's own text without its markup, cut where the index cut it. */

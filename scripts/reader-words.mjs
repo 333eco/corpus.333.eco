@@ -56,7 +56,7 @@ export function selftest() {
 export const checkAll = (documents) => { selftest(); return documents.flatMap((d) => check(d).map((m) => `${d.slug}: ${m}`)); };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const f = process.argv[2] ?? join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "dist", "corpus.json"), { documents } = JSON.parse(readFileSync(f, "utf8")), out = checkAll(documents);
+    const f = process.argv[2] ?? join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "dist", "corpus.json"), index = JSON.parse(readFileSync(f, "utf8")), documents = [...index.documents, ...(index.held ?? [])], out = checkAll(documents);
     for (const m of out) console.error(m);
     console.log(out.length ? `reader-words: ${out.length} difference(s)` : `reader-words: all ${documents.length} papers are drawn whole: words, signs, list numbers and links`);
     process.exit(out.length ? 1 : 0);

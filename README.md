@@ -67,7 +67,7 @@ manufactured on a schedule.
 | `list_predictions` | the research program's pre-registered predictions, with falsifiers and status |
 | `get_prediction` | one prediction, plus the provenance envelope of the paper that registered it |
 | `get_program` | the program's hard core, chapters, stopping rule and count reconciliation, verbatim |
-| `show_paper` | the paper opened on a screen inside the chat, at the words being looked for if any; the model gets a short card and the paper's address |
+| `show_paper` | the paper opened on a screen inside the chat, at the words being looked for if any; the model gets a short card and the paper's address. Since 2.7.0 a paper not archived yet can be shown too, marked; no other tool serves it |
 | `show_papers` | a list or a shelf of papers on that screen; the model gets their titles and addresses |
 
 ⭐ **`search_corpus` matches the phrase first, then all terms.** An exact substring hit

@@ -122,7 +122,7 @@ const callTool = (corpus, name, args) => {
     }
     if (READER_TOOL_NAMES.includes(name)) {
         // Shared (reader/tools.mjs): a paper or a shelf shown to the PERSON, and the screen that shows it.
-        return callReaderTool({ documents: corpus.documents, bySlug: corpus.bySlug }, name, args);
+        return callReaderTool({ documents: corpus.documents, bySlug: corpus.bySlug, held: corpus.held }, name, args);
     }
     if (name === "list_documents") {
         // ⭐ The SAME filter read_documents applies (read-tools.mjs).

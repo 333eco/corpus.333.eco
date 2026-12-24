@@ -14,8 +14,6 @@ export const ORIGIN = "https://corpus.333.eco";
 const MCP = `${ORIGIN}/mcp`;
 
 const at = (lang, path) => (lang === "km" ? "/km" : "") + path;
-/** Every paper on this site opens here, one that isn't archived yet too (founder 2026-12-24). */
-const opens = (p, lang) => at(lang, `/read/${p.g}`);
 // "aquarius℠" never breaks across a line, and the service mark is set small.
 // ⛔ In text only: the same words can stand in a search box's value or a book's title attribute, where a tag would break the page.
 const marks = (html) => html.replace(/>[^<]+/g, (text) => text.replace(/(Miss Aquarius)℠/g, '<span class="nb">$1<span class="sm">℠</span></span>'));
@@ -29,7 +27,7 @@ const find = (lang, value = "") => {
 
 const hero = (papers, lang) => {
     const t = WORDS[lang];
-    return `<section class="hero">${MOTES.small.replace('class="motes"', 'class="motes small"')}${MOTES.wide.replace('class="motes"', 'class="motes wide"')}${CRYSTAL}<div class="say"><p class="eb">${t.eb}</p><h1>${t.h1}</h1><p class="lede">${t.lede}</p>${find(lang)}<p class="fine">${t.findn}</p></div><div class="lean">${shelf(papers, lang, opens)}</div></section>`;
+    return `<section class="hero">${MOTES.small.replace('class="motes"', 'class="motes small"')}${MOTES.wide.replace('class="motes"', 'class="motes wide"')}${CRYSTAL}<div class="say"><p class="eb">${t.eb}</p><h1>${t.h1}</h1><p class="lede">${t.lede}</p>${find(lang)}<p class="fine">${t.findn}</p></div><div class="lean">${shelf(papers, lang)}</div></section>`;
 };
 
 const ask = (lang) => {
@@ -56,10 +54,10 @@ export const home = (papers, lang) => {
 const top = (lang, h, p = "", box = "") => `<section class="top"><a class="back" href="${at(lang, "/")}">← ${WORDS[lang].all}</a><h1 tabindex="-1">${h}</h1>${p ? `<p>${p}</p>` : ""}${box}</section>`;
 const empty = (tag, h, p, more = "") => `<div class="empty">${GAP}<${tag}>${h}</${tag}><p>${p}</p>${more}</div>`;
 
-export const onShelf = (papers, lang, s) => top(lang, ...WORDS[lang].sh[s]) + list(papers.filter((p) => p.s === s), lang, opens);
+export const onShelf = (papers, lang, s) => top(lang, ...WORDS[lang].sh[s]) + list(papers.filter((p) => p.s === s), lang);
 export const searchEmpty = (lang) => top(lang, WORDS[lang].find, "", find(lang) + `<p class="fine">${WORDS[lang].findn}</p>`);
 export const searchFound = (papers, lang, q) => (papers.length
-    ? top(lang, WORDS[lang].found.replace("{q}", () => esc(q)), "", find(lang, q)) + list(papers, lang, opens)
+    ? top(lang, WORDS[lang].found.replace("{q}", () => esc(q)), "", find(lang, q)) + list(papers, lang)
     : top(lang, WORDS[lang].find, "", find(lang, q)) + empty("h2", WORDS[lang].none.replace("{q}", () => esc(q)), WORDS[lang].nonep));
 export const searchFailed = (lang, q) => {
     const t = WORDS[lang];
@@ -68,13 +66,9 @@ export const searchFailed = (lang, q) => {
 export const lost = (lang) => empty("h1", WORDS[lang].lost, WORDS[lang].lostp, `<a class="btn" href="${at(lang, "/")}">${WORDS[lang].home}</a>`);
 
 /* ---- an open paper ---- */
-/* A paper that isn't archived yet says so under its title, and its check is the public file: B-Explorer knows only the papers in the index. */
-const swap = (p, s, a, b) => { if (!p.h) return s; if (s.split(a).length !== 2) throw new Error(`${p.g}: its page has changed shape`); return s.replace(a, () => b); };
-const coverOf = (p, lang) => swap(p, cover(p, lang, `<a class="back" href="${at(lang, "/")}">← ${WORDS[lang].all}</a>`), "</p></section>", `<br>${WORDS[lang].held}</p></section>`);
-const aboutOf = (p, lang) => swap(p, about(p, lang), `<a class="btn" href="https://explorer.333.eco/corpus/${esc(p.g)}">${READ[lang].fpb}</a>`, `<p><a href="${esc(p.src ?? "")}">${esc((p.src ?? "").replace("https://", ""))}</a></p>`);
 /** `drawn` is what src/reader/render.mjs made of its text. The two answers to "are these words here?" wait in the page, unsaid. */
-export const readPaper = (p, lang, drawn) => coverOf(p, lang) + bar(lang, drawn.heads)
-    + book(p, lang, drawn.heads, article(drawn.html) + aboutOf(p, lang)) + `<template id="said-yes">${said(lang, true)}</template><template id="said-no">${said(lang, false)}</template>`;
+export const readPaper = (p, lang, drawn) => cover(p, lang, `<a class="back" href="${at(lang, "/")}">← ${WORDS[lang].all}</a>`) + bar(lang, drawn.heads)
+    + book(p, lang, drawn.heads, article(drawn.html) + about(p, lang)) + `<template id="said-yes">${said(lang, true)}</template><template id="said-no">${said(lang, false)}</template>`;
 export const noPaper = (lang) => empty("h1", READ[lang].lost, READ[lang].lostp, `<a class="btn" href="${at(lang, "/")}">${WORDS[lang].home}</a>`);
 export const paperFailed = (lang, path) => empty("h1", READ[lang].fail, READ[lang].failp, `<a class="btn" href="${esc(path)}">${WORDS[lang].again}</a>`);
 

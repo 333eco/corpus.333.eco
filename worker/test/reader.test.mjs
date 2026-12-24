@@ -47,6 +47,21 @@ test("show_paper says whether the words are there, and its link marks them", asy
     assert.match(await say("river that reverses its course"), /These words are in this paper\.[\s\S]*\/read\/the-water-cycle#find=river%20that/);
     assert.match(await say("river that doubles its course"), /These words are not in this paper, as written\./);
 });
+test("a paper that isn't archived yet is shown to a person in the chat, marked, and given to the assistant by nothing else", async () => {
+    const w = await world(), said = async (name, args) => (await w.call(name, args)).result, held = index.held; assert.ok(held.length > 0, "no held paper to test with");
+    for (const d of held) {
+        const card = (await said("show_paper", { slug: d.slug })).content[0].text; assert.match(card, /^Not yet archived\.$/m); assert.match(card, /don't quote it/); assert.ok(card.includes(`${O}/read/${d.slug}`)); assert.ok(!/get_document|explorer\.333\.eco/.test(card));
+        const first = JSON.parse((await said("reader", { slug: d.slug })).content[0].text); assert.equal(first.paper.h, 1); assert.match(first.note, /person's screen only/); assert.ok(d.text.startsWith(first.text));
+        assert.ok((await said("get_document", { slug: d.slug })).isError, d.slug); assert.ok((await w.go(`/read/${d.slug}`)).text.includes(d.provenance.sha256), "the site and the chat show one text");
+    }
+    const done = (await said("show_paper", { slug: "the-water-cycle" })).content[0].text; assert.ok(!/Not yet archived/.test(done)); assert.match(done, /get_document/); // the control
+    assert.equal(JSON.parse((await said("reader", { slug: "the-water-cycle" })).content[0].text).note, undefined);
+});
+test("the parts the chat draws with say it too: under the title, and its public file in place of B-Explorer's check", async () => {
+    const { about, cover } = await import("../../src/reader/view.mjs"), { heldFacts } = await import("../../src/reader/papers.mjs"), d = index.held[0], p = heldFacts(d);
+    assert.match(cover(p, "en"), /Not yet archived/); assert.ok(!/explorer\.333\.eco/.test(about(p, "en", true))); assert.ok(about(p, "en", true).includes(`href="${p.src}"`)); assert.match(p.src, /^https:\/\/github\.com\/.*\.md$/);
+    const q = factsOf(index.documents[0]); assert.ok(!/Not yet archived/.test(cover(q, "en"))); assert.match(about(q, "en", true), /explorer\.333\.eco/);
+});
 test("a paper's page: its own words, its own numbers, its own page for search engines, this page's address to share", async () => {
     const w = await world();
     for (const slug of ["the-water-cycle", "zero-point-game"]) for (const at of ["", "/km"]) {

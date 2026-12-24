@@ -5,15 +5,14 @@
 //   node scripts/build-site.mjs            build
 //   node scripts/build-site.mjs --check    fail if public/site/ was built from another index or another source
 //
-// ⭐ THE PAGE CANNOT DISAGREE WITH WHAT THE SERVER SERVES: both come from public/corpus.json. The papers the index holds back are listed
-// too, marked, with their title, date and address read from the paper's own front matter in its public repository, as explorer.333.eco
-// does. ⛔ Never the reason one is held. ⛔ A held paper that can't be read stops the build: a silent gap would read as "there is none".
+// ⭐ THE PAGE CANNOT DISAGREE WITH WHAT THE SERVER SERVES: both come from public/corpus.json. The papers not archived yet are on the
+// shelf too, marked, and open here from the text the index carries for people. ⛔ Never the reason one is held.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fragment, selfCheck } from "../../scripts/legal-pages.mjs";
-import { SHELVES, cardOf, factsOf, isoDate, newestFirst, ownPage, shelfOf } from "../../src/reader/papers.mjs";
+import { SHELVES, cardOf, factsOf, heldCard, heldFacts, newestFirst } from "../../src/reader/papers.mjs";
 import { renderPaper } from "../../src/reader/render.mjs";
 import { READ } from "../../src/reader/words.mjs";
 import { checkAll } from "../../scripts/reader-words.mjs";
@@ -33,7 +32,7 @@ const sourceSha = sha(SOURCES.map((f) => sha(readFileSync(f))).join("\n"));
 /* ---- the gates: what no page may say ---- */
 const BARRED = [
     [/(match|same as|equal)\w* (its|the) fingerprint/i, "no served text equals its fingerprint"], [/\b\d+ (papers|documents|essays|pieces|letters)\b/i, "never a number of papers"],
-    [/visits are counted/i, "this page counts none"], [/\bsign[\s-]?in\b/i, "never 'sign in'"], [/\bthe estate\b/i, "not public copy"], [/\b(verified|proven|trusted|peer-reviewed)\b/i, "a claim no check makes"],
+    [/(counts? no visits|no visit counter|(don't|do not) record what you read)/i, "its pages are counted"], [/\bsign[\s-]?in\b/i, "never 'sign in'"], [/\bthe estate\b/i, "not public copy"], [/\b(verified|proven|trusted|peer-reviewed)\b/i, "a claim no check makes"],
     [/\b(most read|popular|featured|trending)\b/i, "never a ranking"], [/min(ute)? read|continue reading/i, "never a reading meter"], [/\b(claude|gpt|gemini|grok|llama)-?\d/i, "no model is named"]
 ];
 const BOOK_LINK = /book\.thonly\.org|(?:github\.com|raw\.githubusercontent\.com)\/thonly\/(?:two-singularities|silicon-simile|the-calculus-of-moments|the-river-that-reverses|the-seventh-of-january)\b/i; // build-index.mjs, the same gate
@@ -49,7 +48,7 @@ export function problems(html) {
     return out;
 }
 // The gate is seen to fail before it is believed.
-for (const bad of ["<p>It matches its fingerprint</p>", "<p>155 papers</p>", "<p>Visits are counted.</p>", "<p>A verified paper</p>", '<img src="https://x.example/a.png">', "<script>1</script>", "<div>", '<a href="https://book.thonly.org/">x</a>'])
+for (const bad of ["<p>It matches its fingerprint</p>", "<p>155 papers</p>", "<p>This page counts no visits.</p>", "<p>A verified paper</p>", '<img src="https://x.example/a.png">', "<script>1</script>", "<div>", '<a href="https://book.thonly.org/">x</a>'])
     if (!problems(bad).length) die(`the gate missed a planted fault: ${bad}`);
 if (problems("<div><p>Papers you can check for yourself</p></div>").length) die("the gate refuses a clean page");
 
@@ -67,32 +66,12 @@ if (process.argv.includes("--check")) {
 /* ---- the papers ---- */
 const index = JSON.parse(indexBytes), papers = index.documents.map(cardOf);
 
-const bases = new Map();
-for (const { repo, path, provenance: { source_url: u } } of index.documents) if (u?.endsWith(path)) bases.set(repo, u.slice(0, u.length - path.length));
-/* A paper that isn't archived yet is not in the index, and an assistant isn't given it. Its text is public and timestamped, so a person can
-   read it here (founder 2026-12-24): drawn from its public file, with only the facts that file and its proof show. */
-const read = async (g, u, as) => {
-    for (let i = 0; i < 4; i++) {
-        if (i) await new Promise((r) => setTimeout(r, 1500 * i));
-        const got = await fetch(u, { signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r[as]() : undefined)).catch(() => undefined);
-        if (got !== undefined) return got;
-    }
-    die(`${g}: ${u} could not be read`);
-};
-const OPEN = { "CC0-1.0": { id: "CC0-1.0", attribution_required: false }, "CC-BY (author-voice essay)": { id: "CC-BY-4.0", attribution_required: true } }; // build-index.mjs, the licence gate
-const heldDocs = await Promise.all((index.manifest?.held_documents ?? []).map(async (x) => {
-    const base = bases.get(x.repo) ?? die(`${x.slug}: no public address for ${x.repo}`), u = base + x.path;
-    const [file, proof] = await Promise.all([read(x.slug, u, "arrayBuffer").then(Buffer.from), read(x.slug, `${u}.ots`, "arrayBuffer").then(Buffer.from)]);
-    const text = file.toString("utf8"), m = /^---\n([\s\S]*?)\n---\n?/.exec(text) ?? die(`${x.slug}: no front matter`);
-    const get = (k) => (new RegExp(`^${k}:\\s*(.*)$`, "m").exec(m[1])?.[1] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").replace(/\\"/g, '"');
-    for (const k of ["title", "authors", "date", "status", "venue"]) if (!get(k)) die(`${x.slug}: no ${k}`);
-    const print = sha(file), stamped = proof.includes(Buffer.from(print, "hex")) && proof.includes(Buffer.from("0588960d73d71901", "hex")); // this exact file, in a Bitcoin block
-    const body = text.slice(m[0].length).trim();
-    return { slug: x.slug, repo: x.repo, path: x.path, genre: x.path.split("/")[0], title: get("title"), subtitle: get("subtitle") || null, authors: get("authors"), date: get("date"), status: get("status"), words: body.split(/\s+/).length, text: body,
-        licence: OPEN[get("license")] ?? die(`${x.slug}: no open license`), provenance: { sha256: print, canonical_url: ownPage(get("venue").split(/\s/)[0], x.slug), opentimestamps: stamped },
-        src: u.replace(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\//, "https://github.com/$1/blob/$2/") };
-}));
-papers.push(...heldDocs.map((d) => ({ ...cardOf(d), h: 1 })));
+/* A paper that isn't archived yet is not among the index's documents, and an assistant isn't given it. Its text is public and timestamped,
+   so a person can read it here (founder 2026-12-24). It comes from the index too, as `held`: the site and the chat show one text. */
+const heldDocs = index.held ?? die("the index carries no held papers' texts: it needs @333eco/corpus 2.7.0 or later");
+const waiting = (index.manifest?.held_documents ?? []).map((x) => x.slug).sort().join(), shown = heldDocs.map((d) => d.slug).sort().join();
+if (waiting !== shown) die(`the manifest holds back [${waiting}] and the index can show [${shown}]`);
+papers.push(...heldDocs.map(heldCard));
 newestFirst(papers);
 if (new Set(papers.map((p) => p.g)).size !== papers.length) die("a paper is on the shelf twice");
 for (const s of SHELVES) if (!papers.some((p) => p.s === s)) die(`the shelf "${s}" is empty`);
@@ -129,7 +108,7 @@ const PAGES = [], differ = checkAll([...index.documents, ...heldDocs]); // every
 const stars = differ.filter((m) => / a star that /.test(m)), wrong = differ.filter((m) => !stars.includes(m));
 for (const m of stars) console.warn(`build-site: look at ${m}`);
 if (wrong.length) die(`the reader would not show ${wrong.length} thing(s) as written:\n  ${wrong.slice(0, 5).join("\n  ")}`);
-const facts = [...index.documents.map((d) => [d, factsOf(d)]), ...heldDocs.map((d) => [d, { ...factsOf(d), h: 1, src: d.src }])];
+const facts = [...index.documents.map((d) => [d, factsOf(d)]), ...heldDocs.map((d) => [d, heldFacts(d)])];
 for (const lang of ["en", "km"]) {
     const t = WORDS[lang], at = lang === "km" ? "/km" : "";
     const add = (path, name, o) => {

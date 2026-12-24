@@ -679,6 +679,9 @@ const previouslyServed = (() => {
     }
 })();
 const held = [];
+// The held papers' own text, for a PERSON (founder 2026-12-24): the reader shows them, marked. ⛔ Never in `documents`, so search,
+// get_document, the resources and every count stay without them. The site and the chat both draw them from here.
+const heldDocs = [];
 
 /* ---------------------------------------- what the walk reads: commits, not disk --- *
 
@@ -1024,6 +1027,15 @@ if (documents.length === 0) die("no documents passed the licence gate — check 
             die(`holds.json: the hold on "${slug}" expired ${h.review_by} (${h.reason}). Lift it — run legs 3–4 — or extend review_by deliberately.`);
         }
         held.push({ slug, repo: d.repo, path: d.path, ...h });
+        // Only what its public file and its proof show. A proof that covers another text, or that Bitcoin doesn't hold yet, is no date.
+        const at = join(TREES, d.repo, `${d.path}.ots`), proof = existsSync(at) ? readFileSync(at) : Buffer.alloc(0);
+        const stamped = proof.includes(Buffer.from(d.provenance.sha256, "hex")) && proof.includes(Buffer.from("0588960d73d71901", "hex"));
+        if (!d.authors || !d.date || !d.provenance.canonical_url || !d.provenance.source_url) die(`holds.json: "${slug}" can't be shown without its author, date and address`);
+        heldDocs.push({
+            slug, repo: d.repo, genre: d.genre, path: d.path, title: d.title, subtitle: d.subtitle, authors: d.authors, date: d.date, status: d.status, licence: d.licence,
+            words: d.text.split(/\s+/).filter(Boolean).length, text: d.text,
+            provenance: { sha256: d.provenance.sha256, canonical_url: d.provenance.canonical_url, opentimestamps: stamped, source_url: d.provenance.source_url }
+        });
     }
     if (held.length) {
         const keep = documents.filter((d) => !(d.slug in holds));
@@ -1149,6 +1161,7 @@ const index = {
     ),
     documents: documents.sort((a, b) => a.slug.localeCompare(b.slug)),
     manifest,
+    held: heldDocs.sort((a, b) => a.slug.localeCompare(b.slug)),
     // ⚠️ NOT A SUMMARY OF THE REGISTER — a structured view of it, every field a
     // verbatim cell. The register is served whole as a document too, and that
     // document remains the citable artifact.

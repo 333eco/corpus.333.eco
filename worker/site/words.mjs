@@ -39,7 +39,7 @@ export const WORDS = {
     more: "More:",
     whol: "The person behind it",
     rec: "What we record",
-    rec1: "This page counts no visits and sets no cookies. Your browser remembers your language and your light or dark choice, and never sends them to us.",
+    rec1: "Each time this page, a shelf or a paper opens, we count it: which page, its language, your time zone and the time. We give you no name or number, and we set no cookies. What you search for here is not counted. Your browser remembers your language and your light or dark choice.",
     rec2: "When an AI assistant uses the address above, we count the request: which tool, which paper, the name of the app, the country and the name of the network. A company that runs its own network is named by it. We keep the words of a search only when it finds nothing, to learn what is missing. We don't keep your IP address, or anything that tells one person from another.",
     f1: "Part of THonly™",
     // "of HeartBank®" stays: this is a THonly page, and that is the one office Miss Aquarius holds.
@@ -54,7 +54,7 @@ export const WORDS = {
     failp: "Check your connection, then try again.",
     lost: "There's no page here",
     lostp: "The address may be missing a letter. You can search the library instead.",
-    underHeld: "A few of the newest aren't archived yet; those are marked, and your assistant can't open them until they are.",
+    underHeld: "A few of the newest aren't archived yet; those are marked. Your assistant can show them to you, but its own searches won't find them until they are.",
   },
   km: {
     card: "ការស្រាវជ្រាវ អត្ថបទខ្លីៗ និងសំបុត្រ។ អាននៅទីនេះ ឬអានជាមួយជំនួយការ AI របស់អ្នក ដោយឥតគិតថ្លៃ។",
@@ -92,7 +92,7 @@ export const WORDS = {
     more: "បន្ថែម៖",
     whol: "មនុស្សនៅពីក្រោយ",
     rec: "អ្វីដែលយើងកត់ត្រា",
-    rec1: "ទំព័រនេះមិនរាប់ចំនួនអ្នកចូលមើល ហើយមិនដាក់ខូគីទេ។ កម្មវិធីអ៊ីនធឺណិតរបស់អ្នកចាំភាសា និងជម្រើសភ្លឺឬងងឹតរបស់អ្នក ហើយមិនដែលផ្ញើមកយើងទេ។",
+    rec1: "រាល់ពេលទំព័រនេះ ធ្នើមួយ ឬអត្ថបទមួយត្រូវបានបើក យើងរាប់វា៖ ទំព័រណា ភាសាអ្វី តំបន់ម៉ោងរបស់អ្នក និងពេលវេលា។ យើងមិនដាក់ឈ្មោះ ឬលេខសម្គាល់អ្នកទេ ហើយមិនដាក់ខូគីទេ។ អ្វីដែលអ្នកស្វែងរកនៅទីនេះ មិនត្រូវបានរាប់ទេ។ កម្មវិធីអ៊ីនធឺណិតរបស់អ្នកចាំភាសា និងជម្រើសភ្លឺឬងងឹតរបស់អ្នក។",
     rec2: "ពេលជំនួយការ AI ប្រើអាសយដ្ឋានខាងលើ យើងរាប់សំណើនោះ៖ ឧបករណ៍ណា អត្ថបទណា ឈ្មោះកម្មវិធី ប្រទេស និងឈ្មោះបណ្ដាញ។ ក្រុមហ៊ុនដែលដំណើរការបណ្ដាញផ្ទាល់ខ្លួន ត្រូវបានស្គាល់តាមឈ្មោះបណ្ដាញនោះ។ យើងរក្សាពាក្យស្វែងរកទុក តែពេលដែលរកមិនឃើញអ្វីសោះ ដើម្បីដឹងថាខ្វះអ្វី។ យើងមិនរក្សាអាសយដ្ឋាន IP របស់អ្នក ឬអ្វីដែលអាចញែកមនុស្សម្នាក់ពីម្នាក់ទៀតទេ។",
     f1: "ផ្នែកមួយនៃ THonly™",
     f2: ["ជាស្ថាបនិក", "ជាប្រធានប្រតិបត្តិនៃ HeartBank®"],
@@ -106,7 +106,7 @@ export const WORDS = {
     failp: "សូមពិនិត្យអ៊ីនធឺណិតរបស់អ្នក រួចសាកម្ដងទៀត។",
     lost: "គ្មានទំព័រនៅទីនេះទេ",
     lostp: "អាសយដ្ឋានអាចខ្វះអក្សរមួយ។ អ្នកអាចស្វែងរកក្នុងបណ្ណាល័យជំនួសវិញ។",
-    underHeld: "អត្ថបទថ្មីៗមួយចំនួនមិនទាន់បានដាក់ក្នុងបណ្ណសារទេ អត្ថបទទាំងនោះមានសញ្ញាប្រាប់ ហើយជំនួយការរបស់អ្នកមិនទាន់អាចបើកបានទេ រហូតដល់បានដាក់។",
+    underHeld: "អត្ថបទថ្មីៗមួយចំនួនមិនទាន់បានដាក់ក្នុងបណ្ណសារទេ ហើយមានសញ្ញាប្រាប់។ ជំនួយការរបស់អ្នកអាចបង្ហាញអត្ថបទទាំងនោះឱ្យអ្នកមើលបាន ប៉ុន្តែការស្វែងរករបស់វាផ្ទាល់នឹងរកមិនឃើញទេ រហូតដល់បានដាក់។",
   },
 };
 // The shelves' names, the months and the few words the reader uses too live with the reader, which every copy of the package carries.
