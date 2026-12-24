@@ -218,7 +218,19 @@ async function stdioAnswers(calls) {
 }
 
 const tool = (name, args) => ({ method: "tools/call", params: { name, arguments: args } });
+const { READER_URI } = await import(pathToFileURL(join(BASE, "src", "reader", "page.mjs")).href);
 const SAME = [
+    ["show_paper", tool("show_paper", { slug: letter })],
+    ["show_paper, words that are there", tool("show_paper", { slug: "the-water-cycle", find: "the river that reverses its course" })],
+    ["show_paper, unknown slug", tool("show_paper", { slug: "no-such-document" })],
+    ["show_papers, a shelf", tool("show_papers", { shelf: "letters" })],
+    ["show_papers, a search", tool("show_papers", { query: "metta" })],
+    ["show_papers, a miss", tool("show_papers", { query: "zzqx-nowhere" })],
+    ["show_papers, neither", tool("show_papers", {})],
+    ["reader, a paper", tool("reader", { slug: letter })],
+    ["reader, a part too far", tool("reader", { slug: letter, part: 99 })],
+    ["reader, a shelf", tool("reader", { shelf: "essays" })],
+    ["the screen's page", { method: "resources/read", params: { uri: READER_URI } }],
     ["search_corpus, folded", tool("search_corpus", { query: "metta", limit: 3 })],
     ["search_corpus, a miss", tool("search_corpus", { query: "no-such-term-anywhere zzqx" })],
     ["list_documents, filtered", tool("list_documents", { category: "letters" })],
@@ -295,6 +307,28 @@ const SAME = [
     const gd = gdr.content[0].text;
     const rr = (await call("resources/read", { uri: `corpus://${letter}` })).result.contents[0].text;
     if (gd !== rr || !END.test(gd)) fail("get_document and resources/read do not return the same text ending at its [END OF DOCUMENT] line");
+}
+
+// ── the reader: absolutes ──
+{
+    const call = await workerOver(corpusText), named = Object.fromEntries((R[2]?.tools ?? []).map((t) => [t.name, t]));
+    const shows = Object.values(named).filter((t) => t._meta?.ui).map((t) => t.name).sort().join();
+    if (shows !== "reader,show_paper,show_papers") fail(`tools with a screen: ${shows}`, "Only the two the person asks for, and the screen's own. An assistant opens ten papers before it answers.");
+    if (named.reader?._meta?.ui?.visibility?.join() !== "app") fail("the screen's own tool is offered to the assistant");
+    for (const t of ["show_paper", "show_papers", "reader"]) if (named[t]?._meta?.ui?.resourceUri !== READER_URI) fail(`${t} points at another screen than the one served`);
+    const page = (await call("resources/read", { uri: READER_URI })).result?.contents?.[0], old = (await call("resources/read", { uri: "ui://corpus/reader-000000000000.html" })).result?.contents?.[0];
+    if (page?.mimeType !== "text/html;profile=mcp-app" || !page.text.startsWith("<!doctype html>") || old?.text !== page.text) fail("the screen's page is not served, or an older address no longer gets today's");
+    if (/\bsrc="https?:|<link\b|@import|\burl\(|\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(page.text)) fail("the screen's page reaches for something outside itself");
+    for (let cursor; ;) { const r = (await call("resources/list", cursor ? { cursor } : {})).result; if (r.resources.some((x) => x.uri.startsWith("ui:"))) fail("the screen's page is listed among the papers"); if (r.resources.some((x) => x.annotations?.lastModified !== undefined)) fail("a paper carries lastModified: a bare day there makes the newest clients refuse the whole list"); if (!(cursor = r.nextCursor)) break; }
+    let long = 0;
+    for (const d of corpusJson.documents) {
+        const parts = []; let n = 1;
+        for (let i = 0; i < n; i++) { const r = (await call("tools/call", { name: "reader", arguments: { slug: d.slug, part: i } })).result, v = JSON.parse(r.content[0].text); if (r.structuredContent) fail("reader carries structuredContent"); if (!i) n = v.parts; parts.push(v.text); long = Math.max(long, r.content[0].text.length); }
+        if (parts.join("") !== d.text) fail(`reader's parts of ${d.slug} are not its text`);
+        const s = (await call("tools/call", { name: "show_paper", arguments: { slug: d.slug } })).result;
+        if (s.isError || s.structuredContent || !s.content[0].text.includes(d.provenance.sha256) || !s.content[0].text.includes(`https://corpus.333.eco/read/${d.slug}`) || s.content[0].text.length > 1500) fail(`show_paper's answer for ${d.slug} is missing its fingerprint or link, or is too long`);
+    }
+    if (long > 100000) fail(`a part of a paper is ${long} characters`, "Apps cut a long answer.");
 }
 
 // ── search: the fold, and the line that points at reading (2.4.1) ──

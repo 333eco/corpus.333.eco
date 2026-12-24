@@ -14,7 +14,7 @@ html.dark{--bg:#0e0820;--ink:#f3ebff;--soft:#c3b2dc;--card:#1a1131;--line:#35264
 html:not(.js) :is(.seg,#share,.addr .btn,.plank .step){display:none}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans","Noto Sans Khmer",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;text-wrap:balance;letter-spacing:-.01em}
+h1,h2,h3{font-family:Newsreader,Georgia,serif,sans-serif;font-weight:600;text-wrap:balance;letter-spacing:-.01em}
 .km body{line-height:1.75}.km h1,.km h2,.km h3{font-family:"IBM Plex Sans","Noto Sans Khmer",sans-serif;font-weight:700;letter-spacing:0}
 svg{display:block}p,h3,li{text-wrap:pretty}a{color:var(--accent-ink);text-underline-offset:3px}
 .sm{font-size:.62em;vertical-align:.42em;line-height:0}.nb{white-space:nowrap}
@@ -29,7 +29,7 @@ header{display:flex;align-items:center;gap:12px;padding:14px 10px}
 /* the scene */
 .hero{position:relative;overflow:hidden;border-radius:32px;color:#fbf6ff;background:linear-gradient(#150a30,#2b1259 34%,#5a2a94 66%,#a274d4 88%)}
 .crystal{position:absolute;right:4px;bottom:190px;width:300px;height:auto;pointer-events:none}
-.motes{position:absolute;inset:0;pointer-events:none;font-family:Newsreader,"Noto Sans Khmer",serif;color:#ecdcff}.motes.wide{display:none}.motes i{position:absolute;font-style:normal}
+.motes{position:absolute;inset:0;pointer-events:none;font-family:Newsreader,"Noto Sans Khmer",serif,sans-serif;color:#ecdcff}.motes.wide{display:none}.motes i{position:absolute;font-style:normal}
 .say{position:relative;padding:30px 24px 0;max-width:640px}
 .say .eb{font-size:14px;color:#dcc6f7}.say h1{font-size:40px;line-height:1.08;margin-top:8px}.say .lede{margin-top:14px;color:#efe4ff}
 .km .say h1{font-size:28px;line-height:1.55}
@@ -53,7 +53,7 @@ header{display:flex;align-items:center;gap:12px;padding:14px 10px}
 .plank{position:relative;background:linear-gradient(#f0ddff,#c39bea 7px,#6c3aa4 8px,#4a2380);padding:26px 16px 20px;min-height:182px}
 .tag{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;max-width:680px;margin:auto;background:#fdf9ff;color:#1f1235;border-radius:14px;padding:14px 10px 14px 18px;text-decoration:none;box-shadow:0 8px 22px #1604388c}
 .tag .m{font-size:14px;color:#5b4b74;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
-.tag b{font:600 16px/1.4 Newsreader,"Noto Sans Khmer",serif;font-size:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag b{font:600 16px/1.4 Newsreader,"Noto Sans Khmer",serif,sans-serif;font-size:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tag .go{grid-row:1/3;grid-column:2;width:40px;height:40px;display:grid;place-items:center;color:#6b35a8}
 .dot{width:12px;height:12px;border-radius:3px;background:var(--c);box-shadow:0 0 0 1px #0003;flex:none}
 .pill{font-size:12px;line-height:1.5;padding:2px 9px;border-radius:99px;background:#fff1cd;color:#5e4205;white-space:nowrap}
@@ -68,10 +68,11 @@ h3{font-size:20px;line-height:1.35}.km h3{line-height:1.7;font-size:16px}.c p{co
 .steps{list-style:none;padding:0;display:grid;gap:18px;counter-reset:s}.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px}
 .steps li::before{content:counter(s);width:34px;height:34px;border-radius:99px;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;font-weight:600;font-size:16px}.km .steps li::before{content:counter(s,khmer)}
 .addr{display:flex;align-items:center;gap:6px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 14px;max-width:440px;margin-left:-46px}
-code{font:400 14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}.addr code{flex:1;min-width:0}
+code{font:400 14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace,sans-serif;overflow-wrap:anywhere}.addr code{flex:1;min-width:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border:0;border-radius:99px;background:var(--btn);color:var(--btn-ink);font:600 16px/1.4 "IBM Plex Sans","Noto Sans Khmer",sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 .addr .btn{min-height:40px;font-size:14px;padding:6px 16px;border-radius:11px}
-.try{font-family:Newsreader,"Noto Sans Khmer",serif;font-size:20px;line-height:1.45;margin-top:4px}.km .try{font-size:16px;line-height:1.8}
+.try{font-family:Newsreader,"Noto Sans Khmer",serif,sans-serif;font-size:20px;line-height:1.45;margin-top:4px}.km .try{font-size:16px;line-height:1.8}
+.show{margin-top:10px;font-size:14px;color:var(--soft)}
 .free{margin-top:20px;font-weight:600}.chat{margin:24px auto 0;width:100%;max-width:460px}
 .dev{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px;font-size:14px}.dev p{overflow-wrap:anywhere}
 .ck .art{background:var(--tint)}.ck .art svg{width:100%;height:auto}.ck .tx{padding:20px 22px 24px}
@@ -87,7 +88,7 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding:20px 12px 36px;f
 .top{position:relative;overflow:hidden;border-radius:32px;background:linear-gradient(120deg,#1b0c3c,#3e1c78 60%,#7c4bb8);color:#fbf6ff;padding:24px 22px 28px}.top a{color:#ecdcff}.top h1{font-size:40px;line-height:1.12;margin-top:6px}.km .top h1{font-size:28px;line-height:1.55}.top p{margin-top:8px;color:#efe4ff;max-width:40em}.top .find{margin-top:14px}
 .back{display:inline-block;padding:6px 0}
 .list{list-style:none;padding:0;margin:14px 12px 0}.list li{border-bottom:1px solid var(--line)}.list a{display:grid;gap:4px;padding:18px 0;color:inherit;text-decoration:none}
-.list .m{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.list b{font:600 20px/1.35 Newsreader,"Noto Sans Khmer",serif}.list p{color:var(--soft)}.list mark{background:#e9d3ff;color:#1f1235;border-radius:3px;padding:0 2px}
+.list .m{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.list b{font:600 20px/1.35 Newsreader,"Noto Sans Khmer",serif,sans-serif}.list p{color:var(--soft)}.list mark{background:#e9d3ff;color:#1f1235;border-radius:3px;padding:0 2px}
 .more{margin:18px 12px 0;color:var(--soft);font-size:14px}
 .empty{text-align:center;padding:44px 20px 20px;max-width:30em;margin:auto}.empty svg{width:210px;height:auto;margin:0 auto 20px}.empty h2,.empty h1{margin:0 0 8px;font-size:28px;line-height:1.3}.km .empty :is(h1,h2){line-height:1.6}.empty p{color:var(--soft);margin-bottom:20px}
 .legal{max-width:44em;padding:0 12px}.legal h2{font-size:20px;margin:30px 0 4px}.legal p{margin-top:8px}.note{margin:14px 0 0;padding:14px 18px;border-radius:16px;background:var(--tint);font-size:14px}

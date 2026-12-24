@@ -5,8 +5,9 @@
 // ⛔ NOTHING HERE RECORDS ANYTHING, and nothing may: the page says so, and so does legal/privacy.md. No `record`, no `beacon`, no log
 // line with a word of a search in it. Only `search` loads the corpus, and a failure there is answered, never thrown (an uncaught error
 // is still logged by the platform).
-import { fold, match, terms } from "../../src/search.mjs";
-import { esc, lost, page, searchFailed, searchFound } from "../site/templates.mjs";
+import { findPapers } from "../../src/reader/papers.mjs";
+import { READ } from "../../src/reader/words.mjs";
+import { lost, noPaper, page, paperFailed, searchFailed, searchFound } from "../site/templates.mjs";
 import { WORDS } from "../site/words.mjs";
 
 const HTML_HEADERS = {
@@ -42,11 +43,13 @@ const onlyHere = (url, r) => { if (url.hostname !== "corpus.333.eco") r.headers.
 /** Every GET that is not the server's own JSON. */
 export const sitePage = async (request, url, env) => onlyHere(url, await answer(request, url, env));
 async function answer(request, url, env) {
-    const site = await loadSite(env), path = url.pathname, f = Object.hasOwn(site.files, path) ? site.files[path] : null;
+    const site = await loadSite(env), path = url.pathname, f = Object.hasOwn(site.files, path) ? site.files[path] : null, lang = langOf(path), reads = /^(\/km)?(\/read\/([^/]+))$/.exec(path);
     if (f) {
         const ask = new Headers(), tag = request.headers.get("if-none-match");
         if (tag) ask.set("if-none-match", tag);
         const r = await env.ASSETS.fetch(new Request(`https://assets.local/${f.file}`, { headers: ask }));
+        // A paper whose file can't be read says so and offers another try, instead of the platform's own error page.
+        if (reads && r.status !== 200 && r.status !== 304) return html(page({ lang, title: READ[lang].fail, main: paperFailed(lang, path), files: site.names, twin: reads[2] }), 503);
         if (r.status !== 200 && r.status !== 304) throw new Error(`${f.file} asset returned ${r.status}`);
         const headers = new Headers(f.type.startsWith("text/html") ? HTML_HEADERS : { "content-type": f.type, "x-content-type-options": "nosniff" });
         headers.set("cache-control", f.cache);
@@ -57,34 +60,11 @@ async function answer(request, url, env) {
     const other = path === "/km" ? "/km/" : path.replace(/\/+$/, "");
     if (other !== path && Object.hasOwn(site.files, other)) return new Response(null, { status: 308, headers: { location: other + url.search } });
     if (wantsJson(request)) return new Response(JSON.stringify({ error: "not found", mcp: `${url.origin}/mcp`, about: `${url.origin}/about.json` }), { status: 404, headers: { "content-type": "application/json", "access-control-allow-origin": "*", vary: "Accept" } });
-    const lang = langOf(path);
+    // A paper on the shelf that isn't in the index yet has only its own page.
+    const held = reads && site.papers.find((p) => p.h && p.g === reads[3]);
+    if (held) return new Response(null, { status: 302, headers: { location: held.u, "cache-control": "no-store" } });
+    if (reads) return html(page({ lang, title: READ[lang].lost, main: noPaper(lang), files: site.names }), 404);
     return html(page({ lang, title: WORDS[lang].lost, main: lost(lang), files: site.names }), 404);
-}
-
-/** A passage as plain words: the paper's own text without its markup, cut where the index cut it. */
-const plain = (s) => s.replace(/<[^>\n]*>/g, "").replace(/!?\[([^\]\n]*)\]\([^)\s]*\)?/g, "$1").replace(/\]\([^)\s]*\)?/g, "").replace(/^\s*(?:[>#|+-]+\s*)+/gm, "").replace(/\s*\|\s*/g, " ").replace(/[*`\[\]]|\\(?=[*_|])/g, "").replace(/[-─═]{4,}/g, " ").replace(/\s+/g, " ").trim();
-
-/** The found words, marked. Compared the way the search compares them, so `metta` marks *mettā*; cut from the original. */
-const mark = (s, needles) => {
-    const hay = fold(s.toLowerCase());
-    if (hay.length !== s.length) return esc(s);
-    const hits = [];
-    for (const n of needles) for (let i = hay.indexOf(n); n && i !== -1; i = hay.indexOf(n, i + n.length)) hits.push([i, i + n.length + (/^[\p{L}\p{M}\p{N}]*/u.exec(s.slice(i + n.length))?.[0].length ?? 0)]);
-    let out = "", at = 0;
-    for (const [a, b] of hits.sort((x, y) => x[0] - y[0])) { if (a < at) continue; out += `${esc(s.slice(at, a))}<mark>${esc(s.slice(a, b))}</mark>`; at = b; }
-    return out + esc(s.slice(at));
-};
-
-/** What a search finds: titles of every paper on the shelf, and the text of every paper the index serves. Newest first, all of them. */
-export function findPapers(papers, bySlug, words) {
-    const found = [];
-    for (const p of papers) {
-        const doc = p.h ? null : bySlug.get(p.g), m = doc ? match(doc.text, words, 260) : null;
-        if (!m && !match(p.n ? `${p.t} ${p.n}` : p.t, words)) continue;
-        const whole = fold(words.toLowerCase()).trim();
-        found.push(m ? { ...p, x: mark(plain(m.excerpt), m.mode === "phrase" ? [whole] : terms(words)) } : p);
-    }
-    return found; // `papers` is newest first already, and the page refuses a list that is not
 }
 
 export const SEARCHES = new Set(["/search", "/km/search"]);

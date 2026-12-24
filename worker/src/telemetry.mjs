@@ -32,6 +32,8 @@
 // ⚠️ The honest limit, said in the endpoint's own `records`: an organization that
 // runs its own network is named by it.
 
+import { shownIn } from "../../src/reader/tools.mjs";
+
 // The corpus's own hostname, which the allowlist in thonly.org's track-http.ts
 // already admits (`([a-z0-9-]+\.)*333\.eco`) — verified against the live endpoint
 // rather than read off the regex.
@@ -115,6 +117,8 @@ export const record = (env, ctx, fields) => {
 // remember to keep, but an absent branch. Remove the enforcer and nothing breaks,
 // because there is no enforcer.
 export const missOf = (name, result) => {
+    // show_papers answers in text only: the words it says it found nothing for.
+    if (name === "show_papers") return /^Nothing found for “(.*)”\./s.exec(result?.content?.[0]?.text ?? "")?.[1].slice(0, 120) ?? "";
     if (name !== "search_corpus") return "";
     const sc = result?.structuredContent;
     return sc && sc.matches === 0 ? String(sc.query ?? "").slice(0, 120) : "";
@@ -185,7 +189,7 @@ export const beacon = (env, ctx, { event, client, country, data }) => {
 export const resultsOf = (result) => {
     const sc = result?.structuredContent;
     // get_document and read_documents return text only (2.4.2): count the documents delivered.
-    if (!sc) return Array.isArray(result?.content) ? result.content.filter((c) => /\[END OF DOCUMENT — /.test(c?.text ?? "")).length : 0;
+    if (!sc) return Array.isArray(result?.content) ? result.content.filter((c) => /\[END OF DOCUMENT — /.test(c?.text ?? "")).length || shownIn(result) : 0;
     if (typeof sc.matches === "number") return sc.matches;
     if (typeof sc.count === "number") return sc.count;
     // read_documents: the documents on THIS page, not the whole matched set.

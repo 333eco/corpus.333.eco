@@ -35,6 +35,7 @@ import { PROGRAM_TOOLS, PROGRAM_TOOL_NAMES, PROGRAM_INSTRUCTIONS, callProgramToo
 import { networkOf, clientOf, record, missOf, resultsOf, beacon } from "./telemetry.mjs";
 import { searchCorpus } from "../../src/search.mjs";
 import { CONFORMANCE_TOOLS, checkPassage } from "../../src/conformance.mjs";
+import { READER_CAPABILITY, READER_TOOLS, READER_TOOL_NAMES, callReaderTool, readerPage } from "../../src/reader/tools.mjs";
 import { SEARCHES, sitePage, siteSearch, wantsJson } from "./site.mjs";
 
 // ⭐ THE PROGRAM TOOLS, THE READ TOOLS AND THE ENVELOPE ARE IMPORTED, NOT COPIED. A
@@ -87,7 +88,7 @@ const loadCorpus = (env) => {
 };
 
 
-const TOOLS = [...BASE_TOOLS, ...READ_TOOLS, ...CONFORMANCE_TOOLS];
+const TOOLS = [...BASE_TOOLS, ...READ_TOOLS, ...CONFORMANCE_TOOLS, ...READER_TOOLS];
 
 const KNOWN_TOOLS = new Set([...TOOLS, ...PROGRAM_TOOLS].map((t) => t.name));
 
@@ -118,6 +119,10 @@ const callTool = (corpus, name, args) => {
             name,
             args
         );
+    }
+    if (READER_TOOL_NAMES.includes(name)) {
+        // Shared (reader/tools.mjs): a paper or a shelf shown to the PERSON, and the screen that shows it.
+        return callReaderTool({ documents: corpus.documents, bySlug: corpus.bySlug }, name, args);
     }
     if (name === "list_documents") {
         // ⭐ The SAME filter read_documents applies (read-tools.mjs).
@@ -169,7 +174,7 @@ const handlers = {
     initialize: (_corpus, params) => ({
         protocolVersion: PROTOCOL_VERSIONS.includes(params?.protocolVersion) ? params.protocolVersion : PROTOCOL_VERSIONS[0],
         // See the stdio server: subscribe/listChanged are omitted on purpose.
-        capabilities: { tools: {}, resources: {}, completions: {}, prompts: {} },
+        capabilities: { tools: {}, resources: {}, completions: {}, prompts: {}, extensions: READER_CAPABILITY },
         // ⭐ The version of the CORPUS PACKAGE this worker is pinned to, not of the
         // worker's own code — the honest answer for a surface built around an
         // exact pin, and the same number the stdio server reports for that build.
@@ -191,7 +196,7 @@ const handlers = {
     }),
     "resources/list": (corpus, params) => listResources(corpus.documents, params?.cursor),
     "resources/templates/list": () => ({ resourceTemplates: RESOURCE_TEMPLATES }),
-    "resources/read": (corpus, params) => readResource(params?.uri, corpus.bySlug),
+    "resources/read": (corpus, params) => readerPage(params?.uri) ?? readResource(params?.uri, corpus.bySlug),
     "prompts/list": () => ({ prompts: PROMPTS }),
     "prompts/get": (corpus, params) => getPrompt(params?.name, params?.arguments),
     "completion/complete": (corpus, params) => completeArgument(params?.ref, params?.argument, corpus.documents),
@@ -358,6 +363,10 @@ export default {
         if (!handler) {
             return new Response(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code: -32601, message: `method not found: ${msg.method}` } }), { headers: JSON_HEADERS });
         }
+
+        // ⛔ WHAT A PERSON DOES ON THE SCREEN IN A CHAT IS WRITTEN DOWN NOWHERE (founder 2026-12-24; legal/privacy.md says it). Decided
+        // here, before the corpus is loaded, and by taking the counter away, so no later line can write a row or send a note by mistake.
+        if (msg.method === "tools/call" && msg.params?.name === "reader") env = { ...env, ANALYTICS: undefined };
 
         const started = Date.now();
         const client = clientOf(msg, request);
