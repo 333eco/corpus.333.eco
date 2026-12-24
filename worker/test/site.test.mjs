@@ -56,7 +56,7 @@ test("a search on the page leaves no trace: found, not found, and when the libra
 });
 test("results: every paper that holds the words, newest first, escaped, and held papers by title only", async () => {
     const w = await world(), r = await w.go(...ask("gratitude")), got = [...r.text.matchAll(/<li><a href="([^"]+)"/g)].map((m) => m[1]);
-    const order = site.papers.map((p) => (p.h ? p.u : `/read/${p.g}`)).filter((u) => got.includes(u));
+    const order = site.papers.map((p) => `/read/${p.g}`).filter((u) => got.includes(u));
     assert.ok(got.length > 10, "cut to ten"); assert.deepEqual(got, order);
     const held = site.papers.find((p) => p.h);
     if (held) assert.match((await w.go(...ask(held.t.split(/[:—]/)[0].trim()))).text, /class="pill">Not yet archived/);

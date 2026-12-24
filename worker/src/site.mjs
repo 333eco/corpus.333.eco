@@ -60,9 +60,6 @@ async function answer(request, url, env) {
     const other = path === "/km" ? "/km/" : path.replace(/\/+$/, "");
     if (other !== path && Object.hasOwn(site.files, other)) return new Response(null, { status: 308, headers: { location: other + url.search } });
     if (wantsJson(request)) return new Response(JSON.stringify({ error: "not found", mcp: `${url.origin}/mcp`, about: `${url.origin}/about.json` }), { status: 404, headers: { "content-type": "application/json", "access-control-allow-origin": "*", vary: "Accept" } });
-    // A paper on the shelf that isn't in the index yet has only its own page.
-    const held = reads && site.papers.find((p) => p.h && p.g === reads[3]);
-    if (held) return new Response(null, { status: 302, headers: { location: held.u, "cache-control": "no-store" } });
     if (reads) return html(page({ lang, title: READ[lang].lost, main: noPaper(lang), files: site.names }), 404);
     return html(page({ lang, title: WORDS[lang].lost, main: lost(lang), files: site.names }), 404);
 }

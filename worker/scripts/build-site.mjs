@@ -69,17 +69,30 @@ const index = JSON.parse(indexBytes), papers = index.documents.map(cardOf);
 
 const bases = new Map();
 for (const { repo, path, provenance: { source_url: u } } of index.documents) if (u?.endsWith(path)) bases.set(repo, u.slice(0, u.length - path.length));
-const held = await Promise.all((index.manifest?.held_documents ?? []).map(async (x) => {
-    const base = bases.get(x.repo) ?? die(`${x.slug}: no public address for ${x.repo}`);
-    let text;
-    for (let i = 0; i < 4 && text === undefined; i++, text === undefined && await new Promise((r) => setTimeout(r, 1500 * i))) text = await fetch(base + x.path, { signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r.text() : undefined)).catch(() => undefined);
-    if (text === undefined) die(`${x.slug}: its front matter could not be read from ${base + x.path}`);
-    const fm = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? die(`${x.slug}: no front matter`);
-    const get = (k) => (new RegExp(`^${k}:\\s*(.*)$`, "m").exec(fm)?.[1] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").replace(/\\"/g, '"');
-    if (!get("title")) die(`${x.slug}: no title`);
-    return { g: x.slug, t: get("title"), ...(get("subtitle") ? { n: get("subtitle") } : {}), d: isoDate(get("date"), x.slug), s: shelfOf(x.path.split("/")[0], x.slug), w: text.split(/\s+/).length, u: ownPage(get("venue").split(/\s/)[0], x.slug), h: 1 };
+/* A paper that isn't archived yet is not in the index, and an assistant isn't given it. Its text is public and timestamped, so a person can
+   read it here (founder 2026-12-24): drawn from its public file, with only the facts that file and its proof show. */
+const read = async (g, u, as) => {
+    for (let i = 0; i < 4; i++) {
+        if (i) await new Promise((r) => setTimeout(r, 1500 * i));
+        const got = await fetch(u, { signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r[as]() : undefined)).catch(() => undefined);
+        if (got !== undefined) return got;
+    }
+    die(`${g}: ${u} could not be read`);
+};
+const OPEN = { "CC0-1.0": { id: "CC0-1.0", attribution_required: false }, "CC-BY (author-voice essay)": { id: "CC-BY-4.0", attribution_required: true } }; // build-index.mjs, the licence gate
+const heldDocs = await Promise.all((index.manifest?.held_documents ?? []).map(async (x) => {
+    const base = bases.get(x.repo) ?? die(`${x.slug}: no public address for ${x.repo}`), u = base + x.path;
+    const [file, proof] = await Promise.all([read(x.slug, u, "arrayBuffer").then(Buffer.from), read(x.slug, `${u}.ots`, "arrayBuffer").then(Buffer.from)]);
+    const text = file.toString("utf8"), m = /^---\n([\s\S]*?)\n---\n?/.exec(text) ?? die(`${x.slug}: no front matter`);
+    const get = (k) => (new RegExp(`^${k}:\\s*(.*)$`, "m").exec(m[1])?.[1] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").replace(/\\"/g, '"');
+    for (const k of ["title", "authors", "date", "status", "venue"]) if (!get(k)) die(`${x.slug}: no ${k}`);
+    const print = sha(file), stamped = proof.includes(Buffer.from(print, "hex")) && proof.includes(Buffer.from("0588960d73d71901", "hex")); // this exact file, in a Bitcoin block
+    const body = text.slice(m[0].length).trim();
+    return { slug: x.slug, repo: x.repo, path: x.path, genre: x.path.split("/")[0], title: get("title"), subtitle: get("subtitle") || null, authors: get("authors"), date: get("date"), status: get("status"), words: body.split(/\s+/).length, text: body,
+        licence: OPEN[get("license")] ?? die(`${x.slug}: no open license`), provenance: { sha256: print, canonical_url: ownPage(get("venue").split(/\s/)[0], x.slug), opentimestamps: stamped },
+        src: u.replace(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\//, "https://github.com/$1/blob/$2/") };
 }));
-papers.push(...held);
+papers.push(...heldDocs.map((d) => ({ ...cardOf(d), h: 1 })));
 newestFirst(papers);
 if (new Set(papers.map((p) => p.g)).size !== papers.length) die("a paper is on the shelf twice");
 for (const s of SHELVES) if (!papers.some((p) => p.s === s)) die(`the shelf "${s}" is empty`);
@@ -111,12 +124,12 @@ const names = { css: hashed("", "library.css", css), readcss: hashed("", "reader
 
 const md = readFileSync(join(REPO, "legal", "privacy.md"), "utf8"), clauses = JSON.parse(readFileSync(join(REPO, "legal", "clauses.json"), "utf8"));
 const policy = `<div class="legal" lang="en">${fragment({ host: "corpus.333.eco", doc: "privacy", md, clauses })}</div>`;
-const PAGES = [], differ = checkAll(index.documents); // every word, sign, list number and link of every paper, compared with its source
+const PAGES = [], differ = checkAll([...index.documents, ...heldDocs]); // every word, sign, list number and link of every paper, compared with its source
 // A star left in the text may be the author's own (a footnote's), so it is told and never stops a paper from going out.
 const stars = differ.filter((m) => / a star that /.test(m)), wrong = differ.filter((m) => !stars.includes(m));
 for (const m of stars) console.warn(`build-site: look at ${m}`);
 if (wrong.length) die(`the reader would not show ${wrong.length} thing(s) as written:\n  ${wrong.slice(0, 5).join("\n  ")}`);
-const facts = index.documents.map((d) => [d, factsOf(d)]);
+const facts = [...index.documents.map((d) => [d, factsOf(d)]), ...heldDocs.map((d) => [d, { ...factsOf(d), h: 1, src: d.src }])];
 for (const lang of ["en", "km"]) {
     const t = WORDS[lang], at = lang === "km" ? "/km" : "";
     const add = (path, name, o) => {
@@ -151,4 +164,4 @@ writeFileSync(join(OUT, "site.json"), JSON.stringify({ index: indexSha, source: 
 // The page says no outside reader has reviewed these papers. "published" is what a paper is called once one has.
 const reviewed = index.documents.filter((d) => d.status === "published").map((d) => d.slug);
 if (reviewed.length) console.warn(`build-site: ⚠️ ${reviewed.join(", ")} now "published", so a person has reviewed it: change "No outside reader has reviewed these papers yet" (site/words.mjs, lim, both languages)`);
-console.log(`build-site: ${Object.keys(files).length} files, ${papers.length} papers on the shelf (${held.length} held), from @333eco/corpus@${index.package_version}`);
+console.log(`build-site: ${Object.keys(files).length} files, ${papers.length} papers on the shelf (${heldDocs.length} not archived yet), from @333eco/corpus@${index.package_version}`);

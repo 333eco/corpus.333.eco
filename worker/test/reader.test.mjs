@@ -58,20 +58,27 @@ test("a paper's page: its own words, its own numbers, its own page for search en
     assert.deepEqual(w.count(), [0, 0, 0]);
     assert.ok(!(await w.go("/sitemap.xml")).text.includes("/read/"));
 });
-test("every paper has a page in both languages, and only a paper that isn't in the index sends its reader elsewhere", async () => {
+test("every paper has a page in both languages, one that isn't archived yet too, and none sends its reader elsewhere", async () => {
     const w = await world();
-    for (const d of index.documents) for (const at of ["", "/km"]) assert.ok(site.files[`${at}/read/${d.slug}`], d.slug);
+    for (const p of site.papers) for (const at of ["", "/km"]) assert.ok(site.files[`${at}/read/${p.g}`], p.g);
     const held = site.papers.find((p) => p.h);
-    if (held) { const r = await w.go(`/read/${held.g}`); assert.deepEqual([r.status, r.h.get("location")], [302, held.u]); }
+    if (held) for (const [at, said] of [["", "Not yet archived"], ["/km", "មិនទាន់ដាក់ក្នុងបណ្ណសារ"]]) {
+        const r = await w.go(`${at}/read/${held.g}`), cover = /<section class="cover .*?<\/section>/s.exec(r.text)[0];
+        assert.equal(r.status, 200); assert.ok(cover.includes(said)); assert.ok(r.text.includes(`<link rel="canonical" href="${held.u}">`));
+        assert.ok(!/explorer\.333\.eco\/corpus\//.test(r.text) && !/Kept at Zenodo/.test(r.text), "no check or copy it doesn't have"); assert.match(r.text, /href="https:\/\/github\.com\/[^"]+\.md"/);
+    }
+    assert.ok(!(await w.go("/read/the-water-cycle")).text.includes("Not yet archived"));
     for (const [p, words] of [["/read/nope", "There's no paper here"], ["/km/read/nope", "គ្មាន"], ["/read/constructor", "There's no paper here"]]) { const r = await w.go(p); assert.equal(r.status, 404); assert.ok(r.text.includes(words)); assert.match(r.text, /noindex/); }
     assert.equal((await w.go("/read/the-water-cycle/")).h.get("location"), "/read/the-water-cycle");
 });
 test("a paper whose file can't be read says so, and offers another try", async () => {
     const w = await world({ missing: (f) => f.includes("/read/") }), r = await w.go("/read/the-water-cycle"); assert.equal(r.status, 503); assert.match(r.text, /The paper didn't load[\s\S]*href="\/read\/the-water-cycle"/); assert.deepEqual(w.count(), [0, 0, 0]);
 });
-test("a home, shelf and search card opens the reader, a held one its own page", async () => {
+test("a home, shelf and search card opens the reader, never another site", async () => {
     const w = await world(), home = (await w.go("/")).text, km = (await w.go("/km/")).text;
-    for (const p of site.papers) { assert.ok(home.includes(p.h ? `href="${p.u}"` : `href="/read/${p.g}"`), p.g); if (!p.h) assert.ok(km.includes(`href="/km/read/${p.g}"`)); }
+    for (const p of site.papers) for (const [at, t] of [["", home], ["/km", km]]) { assert.ok(t.includes(`href="${at}/read/${p.g}"`), p.g); }
+    for (const t of [home, km]) for (const [card] of t.matchAll(/<a class="(?:b |tag")[^>]*>/g)) assert.match(card, /href="(\/km)?\/read\//, "a card that leaves this site");
+    for (const s of new Set(site.papers.map((p) => p.s))) { const t = (await w.go(`/shelf/${s}`)).text; for (const p of site.papers.filter((x) => x.s === s)) assert.ok(t.includes(`href="/read/${p.g}"`), p.g); }
 });
 test("nothing in a paper can run, or lead anywhere but the Web, a letter or the paper itself", () => {
     const bad = ["<script>alert(1)</script>", '<img src=x onerror="1">', "[a](javascript:alert(1))", "[a](data:text/html,x)", '[a](https://x.example/"onmouseover="1)', "<https://x.example/\"><b>>", "`<b>`", "| <b> | [x](JaVaScRiPt:1) |\n|---|---|\n| <i>a</i> | b |", "# <b>x</b>", "[SCAFFOLD <b>] y", "\ue0000\ue001"];

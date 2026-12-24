@@ -106,3 +106,5 @@ footer{grid-template-columns:1fr auto;align-items:center;gap:12px 32px}footer .s
 @media(prefers-reduced-motion:reduce){.dots i{animation:none}}
 @media(max-width:350px){.nm{font-size:18px;gap:6px}.lg a{padding-left:9px;padding-right:9px}}
 .dev a,.legal-versions a{display:inline-block;padding:4px 0}
+/* A paper that is not archived yet shows the address of its public file, which is longer than a phone is wide. */
+.about .fact a{overflow-wrap:anywhere}
