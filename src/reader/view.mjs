@@ -2,7 +2,7 @@
 // ⛔ Nothing here may give a number of papers, a reading time, a next paper to read, or say that a shown text equals its fingerprint.
 import { ICON } from "./art.mjs";
 import { READ, SHARED } from "./words.mjs";
-import { esc } from "./render.mjs";
+import { esc, small } from "./render.mjs";
 
 export const wordsFor = (lang) => ({ ...SHARED[lang], ...READ[lang] });
 const KM = "០១២៣៤៥៦៧៨៩";
@@ -10,15 +10,15 @@ export const dateOf = (iso, lang) => {
     const [y, m, d] = iso.split("-"), s = `${+d} ${SHARED[lang].mo[+m - 1]} ${y}`;
     return lang === "km" ? s.replace(/\d/g, (x) => KM[x]) : s;
 };
-const who = (p, t) => esc(p.by.replace(/ · /g, t.and));
+const who = (p, t) => small(esc(p.by.replace(/ · /g, t.and)));
 
 /* ---- a paper ---- */
 export const cover = (p, lang, back = "") => {
     const t = wordsFor(lang);
-    return `<section class="cover ${p.s}${p.t.length > 60 ? " long" : ""}">${back}<h1 lang="en" tabindex="-1">${esc(p.t)}</h1>${p.n && p.s !== "letters" ? `<p class="sub" lang="en">${esc(p.n)}</p>` : ""}<p class="by1">${t.by.replace("%s", () => who(p, t))}</p><p class="m1">${t.sh[p.s][0]} · ${dateOf(p.d, lang)}<br>${t[p.st]}</p></section>`;
+    return `<section class="cover ${p.s}${p.t.length > 60 ? " long" : ""}">${back}<h1 lang="en" tabindex="-1">${small(esc(p.t))}</h1>${p.n && p.s !== "letters" ? `<p class="sub" lang="en">${small(esc(p.n))}</p>` : ""}<p class="by1">${t.by.replace("%s", () => who(p, t))}</p><p class="m1">${t.sh[p.s][0]} · ${dateOf(p.d, lang)}<br>${t[p.st]}</p></section>`;
 };
 export const bar = (lang, heads) => { const t = wordsFor(lang); return `<div class="bar">${heads.length ? `<button type="button" class="btn ghost toc-btn" data-toc>${ICON.menu}${t.toc}</button>` : ""}<a class="btn ghost" href="#about-this-paper">${ICON.check}${t.check}</a></div>`; };
-const toc = (heads) => `<ul class="toc" lang="en">${heads.map(([n, h, id]) => `<li class="l${Math.min(4, n)}"><a href="#${esc(id)}">${esc(h)}</a></li>`).join("")}</ul>`;
+const toc = (heads) => `<ul class="toc" lang="en">${heads.map(([n, h, id]) => `<li class="l${Math.min(4, n)}"><a href="#${esc(id)}">${small(esc(h))}</a></li>`).join("")}</ul>`;
 /** The contents beside the text on a wide screen, and in a sheet on a small one. Until the first heading is reached the button just says so. */
 export const book = (p, lang, heads, inner, pill = true) => {
     const t = wordsFor(lang), some = heads.length > 0;

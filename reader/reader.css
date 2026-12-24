@@ -18,7 +18,7 @@
 .txt ul{padding-left:1.2em}.txt ol{padding-left:1.7em}.txt li>*+*{margin-top:.6em}.txt li+li{margin-top:.4em}.txt hr{border:0;height:1px;background:var(--line);margin:2em 25%}
 .txt blockquote{border-left:3px solid var(--accent);padding-left:18px;color:var(--soft)}.txt blockquote p+p{margin-top:.8em}
 .txt code{font-size:.72em;background:var(--tint);border-radius:5px;padding:2px 5px}
-.txt mark{background:#e9d3ff;color:#1f1235;border-radius:3px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.txt mark{background:#e9d3ff;color:#1f1235;border-radius:3px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.sm mark{background:none;color:inherit;padding:0;box-shadow:none}
 .wide{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow-x:auto;-webkit-overflow-scrolling:touch}
 /* a shade at whichever side has more: the sign that the box moves sideways */
 .wide{background:linear-gradient(90deg,var(--card) 30%,#0000) 0 0/40px 100% local no-repeat,linear-gradient(270deg,var(--card) 30%,#0000) 100% 0/40px 100% local no-repeat,linear-gradient(90deg,#6b35a852,#0000) 0 0/16px 100% scroll no-repeat,linear-gradient(270deg,#6b35a852,#0000) 100% 0/16px 100% scroll no-repeat,var(--card)}

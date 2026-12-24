@@ -7,6 +7,8 @@
 // same paper. scripts/reader-words.mjs holds this file to the source: every word, sign and number, in order.
 // ⚠️ Pure and import-free: the servers, the site's build and the screen in a chat all use these bytes.
 
+/** The service mark is set small: most fonts have no ℠, and the one a phone falls back to is large. */
+export const small = (html) => html.replace(/℠/g, '<span class="sm">℠</span>');
 export const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The place a heading is linked by: "2 · The State" is #2--the-state, and ā is a, as the papers write their own links. */
@@ -59,7 +61,7 @@ export function renderPaper(text, { home = "https://thonly.org/", title = "", wi
             .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, (_, u) => hold(`<a href="${esc(u)}">${esc(u)}</a>`))
             .replace(/<(sub|sup)>(.*?)<\/\1>/g, (_, t, c) => hold(`<${t}>`) + c + hold(`</${t}>`))
             .replace(/\[((?:[^[\]]|\[[^[\]]*\])+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)/g, (all, label, to) => { const u = address(to); return u === null ? all : hold(`<a href="${esc(u)}">`) + label + hold("</a>"); });
-        s = emphasis(esc(s));
+        s = small(emphasis(esc(s))); // code and addresses are held aside, so they stay as they are
         while (/\ue000\d+\ue001/.test(s)) s = s.replace(/\ue000(\d+)\ue001/g, (_, i) => kept[i]);
         return s;
     };
