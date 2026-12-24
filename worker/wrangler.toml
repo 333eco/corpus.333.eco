@@ -34,6 +34,8 @@ workers_dev = true
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = true
+# Files are asked for by their exact name. The default would answer "home.en.html" with a redirect to "home.en".
+html_handling = "none"
 
 # ⛔ INVOCATION LOGS STAY OFF. They store every request's address and headers, and Cloudflare's docs say
 # those can include the caller's IP address (`cf-connecting-ip`), kept up to 7 days. This server says in

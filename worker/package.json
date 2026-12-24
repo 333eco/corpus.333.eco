@@ -5,10 +5,11 @@
     "description": "The remote MCP server for corpus.333.eco — Cloudflare Workers. Consumes the published @333eco/corpus package so the two surfaces cannot disagree.",
     "type": "module",
     "scripts": {
-        "sync": "node scripts/sync.mjs",
-        "check": "node scripts/sync.mjs --check",
+        "sync": "node scripts/sync.mjs && node scripts/build-site.mjs",
+        "check": "node scripts/sync.mjs --check && node scripts/build-site.mjs --check",
+        "test": "node --test test/*.test.mjs",
         "dev": "wrangler dev",
-        "deploy": "npm run sync && wrangler deploy"
+        "deploy": "npm run sync && npm test && wrangler deploy"
     },
     "dependencies": {
         "@333eco/corpus": "2.5.96"

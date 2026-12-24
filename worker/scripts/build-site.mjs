@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+// Builds the library's web pages into public/site/, from the pinned index that sync.mjs just copied and the sources in site/ and
+// ../legal/privacy.md. Run by `npm run sync`, so every index release refreshes the shelf.
+//
+//   node scripts/build-site.mjs            build
+//   node scripts/build-site.mjs --check    fail if public/site/ was built from another index or another source
+//
+// ⭐ THE PAGE CANNOT DISAGREE WITH WHAT THE SERVER SERVES: both come from public/corpus.json. The papers the index holds back are listed
+// too, marked, with their title, date and address read from the paper's own front matter in its public repository, as explorer.333.eco
+// does. ⛔ Never the reason one is held. ⛔ A held paper that can't be read stops the build: a silent gap would read as "there is none".
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { fragment, selfCheck } from "../../scripts/legal-pages.mjs";
+import { ORIGIN, SHELVES, home, onShelf, page, searchEmpty } from "../site/templates.mjs";
+import { WORDS } from "../site/words.mjs";
+
+const BASE = resolve(dirname(fileURLToPath(import.meta.url)), ".."), REPO = resolve(BASE, ".."), SITE = join(BASE, "site"), OUT = join(BASE, "public", "site");
+const die = (m) => { console.error(`build-site: ${m}`); process.exit(1); };
+const sha = (b) => createHash("sha256").update(b).digest("hex");
+const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])).filter((f) => !/\/\./.test(f)).sort();
+
+const indexBytes = readFileSync(join(BASE, "public", "corpus.json")), indexSha = sha(indexBytes);
+const SOURCES = [...walk(SITE), join(REPO, "legal", "privacy.md"), join(REPO, "legal", "clauses.json"), join(REPO, "scripts", "legal-pages.mjs"), join(REPO, "scripts", "md-to-html.mjs"), fileURLToPath(import.meta.url)];
+const sourceSha = sha(SOURCES.map((f) => sha(readFileSync(f))).join("\n"));
+
+/* ---- the gates: what no page may say ---- */
+const BARRED = [
+    [/read it here/i, "the reader isn't built"], [/(match|same as|equal)\w* (its|the) fingerprint/i, "no served text equals its fingerprint"], [/\b\d+ (papers|documents|essays|pieces|letters)\b/i, "never a number of papers"],
+    [/visits are counted/i, "this page counts none"], [/\bsign[\s-]?in\b/i, "never 'sign in'"], [/\bthe estate\b/i, "not public copy"], [/\b(verified|proven|trusted|peer-reviewed)\b/i, "a claim no check makes"],
+    [/\b(most read|popular|featured|trending)\b/i, "never a ranking"], [/min(ute)? read|continue reading/i, "never a reading meter"], [/\b(claude|gpt|gemini|grok|llama)-?\d/i, "no model is named"]
+];
+const BOOK_LINK = /book\.thonly\.org|(?:github\.com|raw\.githubusercontent\.com)\/thonly\/(?:two-singularities|silicon-simile|the-calculus-of-moments|the-river-that-reverses|the-seventh-of-january)\b/i; // build-index.mjs, the same gate
+export function problems(html) {
+    const own = html.replace(/<svg.*?<\/svg>/gs, "").replace(/<(a class="b |li><a ).*?<\/a>/gs, "").replace(/<a class="tag".*?<\/a>/gs, "").replace(/<article class="legal-text">.*?<\/article>/gs, "").replace(/<[^>]+>/g, " ");
+    const out = BARRED.filter(([re]) => re.test(own)).map(([re, why]) => `${why}: "${re.exec(own)[0]}"`);
+    if (BOOK_LINK.test(html)) out.push("a link to the books (MA A413)");
+    if (/(?:src|srcset)="https?:|<link rel="(?:stylesheet|preload|icon|manifest)"[^>]*href="https?:|@import|url\(["']?https?:/i.test(html)) out.push("a file from outside");
+    if (/<script(?![^>]*\ssrc=")|<style|\son[a-z]+="/i.test(html)) out.push("an inline script or style block, which the page's own policy refuses");
+    for (const t of ["div", "section", "ul", "form", "a"]) if (html.split(`<${t}`).length - html.split(new RegExp(`<${t}[a-z]`)).length !== html.split(`</${t}>`).length - 1) out.push(`unbalanced <${t}>`);
+    return out;
+}
+// The gate is seen to fail before it is believed.
+for (const bad of ["<p>Read it here</p>", "<p>It matches its fingerprint</p>", "<p>155 papers</p>", "<p>Visits are counted.</p>", "<p>A verified paper</p>", '<img src="https://x.example/a.png">', "<script>1</script>", "<div>", '<a href="https://book.thonly.org/">x</a>'])
+    if (!problems(bad).length) die(`the gate missed a planted fault: ${bad}`);
+if (problems("<div><p>Papers you can check for yourself</p></div>").length) die("the gate refuses a clean page");
+
+if (process.argv.includes("--check")) {
+    const f = join(OUT, "site.json");
+    if (!existsSync(f)) die("public/site/ is missing. Run: npm run sync");
+    const s = JSON.parse(readFileSync(f, "utf8"));
+    if (s.index !== indexSha) die("the pages were built from another index than public/corpus.json. Run: npm run sync");
+    if (s.source !== sourceSha) die("site/ or legal/privacy.md changed since the pages were built. Run: npm run sync");
+    for (const [path, x] of Object.entries(s.files)) if (!existsSync(join(BASE, "public", x.file)) || sha(readFileSync(join(BASE, "public", x.file))) !== x.sha) die(`${path} is not the file that was built. Run: npm run sync`);
+    console.log(`build-site: ${Object.keys(s.files).length} files match the index and the sources`);
+    process.exit(0);
+}
+
+/* ---- the papers ---- */
+const index = JSON.parse(indexBytes), MONTHS = WORDS.en.mo;
+const SHELF_OF = { "defensive-publications": "research", essays: "essays", about: "essays", positions: "positions", "white-papers": "white-papers", letters: "letters", program: "program" };
+const iso = (raw, who) => {
+    const s = String(raw ?? "").trim(), a = /^\d{4}-\d{2}-\d{2}/.exec(s), b = /^(\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(s), m = b ? MONTHS.indexOf(b[2]) + 1 : 0;
+    if (a) return a[0];
+    if (!m) die(`${who}: a date this build can't read: "${s}"`);
+    return `${b[3]}-${String(m).padStart(2, "0")}-${b[1].padStart(2, "0")}`;
+};
+const web = (u, who) => { const x = /^https?:\/\//.test(u ?? "") ? u : `https://${u ?? ""}`; if (!/^https:\/\/(thonly\.org|heartbank\.net|missaquarius\.org)\//.test(x)) die(`${who}: no page of its own ("${u}")`); return x; };
+const shelfOf = (g, who) => SHELF_OF[g] ?? die(`${who}: a kind with no shelf ("${g}")`);
+const papers = index.documents.map((d) => ({ g: d.slug, t: d.title, ...(d.subtitle ? { n: d.subtitle } : {}), d: iso(d.date, d.slug), s: shelfOf(d.genre, d.slug), w: d.words ?? 0, u: web(d.provenance.canonical_url, d.slug) }));
+
+const bases = new Map();
+for (const { repo, path, provenance: { source_url: u } } of index.documents) if (u?.endsWith(path)) bases.set(repo, u.slice(0, u.length - path.length));
+const held = await Promise.all((index.manifest?.held_documents ?? []).map(async (x) => {
+    const base = bases.get(x.repo) ?? die(`${x.slug}: no public address for ${x.repo}`);
+    let text;
+    for (let i = 0; i < 3 && text === undefined; i++) text = await fetch(base + x.path, { signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r.text() : undefined)).catch(() => undefined);
+    if (text === undefined) die(`${x.slug}: its front matter could not be read from ${base + x.path}`);
+    const fm = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? die(`${x.slug}: no front matter`);
+    const get = (k) => (new RegExp(`^${k}:\\s*(.*)$`, "m").exec(fm)?.[1] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").replace(/\\"/g, '"');
+    if (!get("title")) die(`${x.slug}: no title`);
+    return { g: x.slug, t: get("title"), ...(get("subtitle") ? { n: get("subtitle") } : {}), d: iso(get("date"), x.slug), s: shelfOf(x.path.split("/")[0], x.slug), w: text.split(/\s+/).length, u: web(get("venue").split(/\s/)[0], x.slug), h: 1 };
+}));
+papers.push(...held);
+papers.sort((a, b) => (a.d === b.d ? (a.g < b.g ? -1 : 1) : a.d < b.d ? 1 : -1));
+if (new Set(papers.map((p) => p.g)).size !== papers.length) die("a paper is on the shelf twice");
+for (const s of SHELVES) if (!papers.some((p) => p.s === s)) die(`the shelf "${s}" is empty`);
+
+/* ---- the files ---- */
+rmSync(OUT, { recursive: true, force: true });
+const files = {}, FOREVER = "public, max-age=31536000, immutable", PAGE = "public, max-age=0, must-revalidate", DAY = "public, max-age=86400";
+const TYPE = { css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2", html: "text/html; charset=utf-8", txt: "text/plain; charset=utf-8", xml: "application/xml; charset=utf-8", webmanifest: "application/manifest+json", png: "image/png" };
+const put = (path, name, body, cache) => {
+    const f = join(OUT, name), b = Buffer.from(body);
+    mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, b);
+    files[path] = { file: `site/${name}`, type: TYPE[name.split(".").pop()], cache, sha: sha(b) };
+    return path;
+};
+const hashed = (dir, name, body) => { const n = name.replace(/(\.\w+)$/, `.${sha(body).slice(0, 10)}$1`); return put(`/${dir}${n}`, dir + n, body, FOREVER); };
+
+let css = readFileSync(join(SITE, "library.css"), "utf8");
+for (const f of readdirSync(join(SITE, "fonts")).filter((x) => x.endsWith(".woff2"))) {
+    if (!css.includes(`url(/fonts/${f})`)) die(`${f} is not used by library.css`);
+    css = css.replaceAll(`url(/fonts/${f})`, `url(${hashed("fonts/", f, readFileSync(join(SITE, "fonts", f)))})`);
+}
+if (/url\((?!\/fonts\/[\w-]+\.[0-9a-f]{10}\.woff2\))/.test(css)) die("library.css names a file that was not built");
+const names = { css: hashed("", "library.css", css), app: hashed("", "app.js", readFileSync(join(SITE, "app.js"))), head: hashed("", "head.js", readFileSync(join(SITE, "head.js"))) };
+
+const md = readFileSync(join(REPO, "legal", "privacy.md"), "utf8"), clauses = JSON.parse(readFileSync(join(REPO, "legal", "clauses.json"), "utf8"));
+const policy = `<div class="legal" lang="en">${fragment({ host: "corpus.333.eco", doc: "privacy", md, clauses })}</div>`;
+const PAGES = [];
+for (const lang of ["en", "km"]) {
+    const t = WORDS[lang], at = lang === "km" ? "/km" : "";
+    const add = (path, name, o) => {
+        const body = page({ lang, files: names, ...o }), bad = problems(body);
+        if (bad.length) die(`${name}.${lang}: ${bad.join(" · ")}`);
+        put(at + path, `pages/${name}.${lang}.html`, body, PAGE);
+        if (o.path) PAGES.push([lang, o.path]);
+    };
+    add("/", "home", { path: "/", main: home(papers, lang) });
+    for (const s of SHELVES) add(`/shelf/${s}`, `shelf-${s}`, { path: `/shelf/${s}`, title: t.sh[s][0], about: t.sh[s][1], main: onShelf(papers, lang, s) });
+    add("/search", "search", { path: null, twin: "/search", title: t.find, main: searchEmpty(lang) });
+    // The policy is in English on both sides; the English address is the one search engines are given.
+    add("/privacy", "privacy", { path: lang === "en" ? "/privacy" : null, twin: "/privacy", title: t.fl.privacy, about: "What this site keeps about you, and who else handles it.", main: policy });
+}
+const legal = selfCheck(md, readFileSync(join(OUT, "pages/privacy.en.html"), "utf8"));
+if (legal.missing.length || !legal.controlSeen) die(`the privacy page is missing ${legal.missing.length} piece(s) of legal/privacy.md, control seen: ${legal.controlSeen}`);
+
+const url = (lang, p) => ORIGIN + (lang === "km" ? "/km" : "") + p;
+put("/sitemap.xml", "sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${PAGES.map(([l, p]) => `<url><loc>${url(l, p)}</loc>${p === "/privacy" ? "" : ["en", "km"].map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${url(x, p)}"/>`).join("")}</url>`).join("\n")}\n</urlset>\n`, DAY);
+put("/robots.txt", "robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`, DAY);
+const en = WORDS.en;
+put("/llms.txt", "llms.txt", `# The Corpus\n\n> ${en.lede}\n\n${en.askp} ${en.free}\n\n- MCP server (Streamable HTTP): ${ORIGIN}/mcp\n- Claude Code: \`claude mcp add --transport http corpus ${ORIGIN}/mcp\`\n- On your own computer: \`npx @333eco/corpus\`. ${en.own2}\n- The server describing itself, as JSON: ${ORIGIN}/about.json\n- Every paper's fingerprint, license and address, as JSON: ${ORIGIN}/provenance.json\n- What the index holds, leaves out and is waiting on, as JSON: ${ORIGIN}/manifest.json\n- ${en.tools}: https://thonly.org/research/mcp\n\n## ${en.shelves}\n\n${SHELVES.map((s) => `- [${en.sh[s][0]}](${ORIGIN}/shelf/${s}): ${en.sh[s][1]}`).join("\n")}\n\n## ${en.check}\n\n${en.ck.map(([a, b]) => `- ${a} ${b}`).join("\n")}\n- ${en.ckb}: https://explorer.333.eco/corpus\n\n${en.lim[0]} ${en.lim[1]}\n`, DAY);
+put("/site.webmanifest", "site.webmanifest", JSON.stringify({ name: "The Corpus", short_name: "The Corpus", start_url: "/", display: "browser", background_color: "#fbf8ff", theme_color: "#fbf8ff", icons: [192, 512].map((n) => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png" })) }), DAY);
+// Drawn once and kept in git (scripts/build-icons.py, scripts/build-og.mjs), so they are listed, not copied.
+for (const f of ["favicon-96x96.png", "apple-touch-icon.png", "icon-192.png", "og-en.png", "og-km.png"]) {
+    if (!existsSync(join(BASE, "public", f))) die(`public/${f} is missing`);
+    files[`/${f}`] = { file: f, type: TYPE.png, cache: DAY, sha: sha(readFileSync(join(BASE, "public", f))) };
+}
+writeFileSync(join(OUT, "site.json"), JSON.stringify({ index: indexSha, source: sourceSha, version: index.package_version, names, files, papers }));
+console.log(`build-site: ${Object.keys(files).length} files, ${papers.length} papers on the shelf (${held.length} held), from @333eco/corpus@${index.package_version}`);

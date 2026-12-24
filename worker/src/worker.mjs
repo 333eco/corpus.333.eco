@@ -35,6 +35,7 @@ import { PROGRAM_TOOLS, PROGRAM_TOOL_NAMES, PROGRAM_INSTRUCTIONS, callProgramToo
 import { networkOf, clientOf, record, missOf, resultsOf, beacon } from "./telemetry.mjs";
 import { searchCorpus } from "../../src/search.mjs";
 import { CONFORMANCE_TOOLS, checkPassage } from "../../src/conformance.mjs";
+import { SEARCHES, sitePage, siteSearch, wantsJson } from "./site.mjs";
 
 // ⭐ THE PROGRAM TOOLS, THE READ TOOLS AND THE ENVELOPE ARE IMPORTED, NOT COPIED. A
 // hand-kept second copy is exactly how this endpoint would end up advertising — or
@@ -214,6 +215,12 @@ export default {
 
         if (request.method === "OPTIONS") return new Response(null, { headers: JSON_HEADERS });
 
+        // HEAD answers as GET does, without the body, and writes no row: a link checker is not a reader. /mcp keeps its 405.
+        if (request.method === "HEAD" && url.pathname !== "/mcp") {
+            const r = await this.fetch(new Request(request.url, { headers: request.headers }), { ...env, ANALYTICS: undefined }, ctx);
+            return new Response(null, { status: r.status, headers: r.headers });
+        }
+
         // ⭐ THE MANIFEST, ON ITS OWN (A87). What the build considered and what became of
         // each file — served where a person or a script can fetch it without speaking
         // MCP, and compared by nobody's goodwill: loadCorpus already refused to serve a
@@ -227,7 +234,6 @@ export default {
             return new Response(JSON.stringify({ package_version: corpus.package_version, ...corpus.manifest }, null, 2), { headers: JSON_HEADERS });
         }
 
-        // A plain browser visit should explain itself rather than 404.
         // What explorer.333.eco lists: each served document's own facts and no text, always this deploy's, so the Explorer needs no rebuild of its own.
         if (request.method === "GET" && url.pathname === "/provenance.json") {
             const corpus = await loadCorpus(env);
@@ -243,9 +249,14 @@ export default {
             return new Response(r.body, { status: r.status, headers: { "Content-Type": url.pathname.endsWith(".png") ? "image/png" : "image/svg+xml",
                 "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" } });
         }
-        if (request.method === "GET" && url.pathname !== "/mcp") {
+        // The web pages (site.mjs). ⛔ They never load the corpus and never write a row.
+        const about = url.pathname === "/about.json", describes = about || (url.pathname === "/" && wantsJson(request));
+        if (request.method === "GET" && url.pathname !== "/mcp" && !describes) return sitePage(request, url, env);
+        // The server describing itself. It answered every GET until 2026-12-23. It keeps "/" for whoever asks that address for JSON
+        // (thonly.org does) and has /about.json for good, where nothing is written down.
+        if (request.method === "GET" && describes) {
             const corpus = await loadCorpus(env).catch(() => null);
-            record(env, ctx, { client: clientOf(null, request), country: request.cf?.country ?? "", network: networkOf(request), method: "GET", version: String(corpus?.package_version ?? "") });
+            if (!about) record(env, ctx, { client: clientOf(null, request), country: request.cf?.country ?? "", network: networkOf(request), method: "GET", version: String(corpus?.package_version ?? "") });
             return new Response(
                 JSON.stringify(
                     {
@@ -275,7 +286,7 @@ export default {
                     null,
                     2
                 ),
-                { headers: JSON_HEADERS }
+                { headers: { ...JSON_HEADERS, vary: "Accept" } }
             );
         }
 
@@ -315,6 +326,9 @@ export default {
             });
             return new Response(JSON.stringify({ ok: true, kind, recorded: text }), { headers: JSON_HEADERS });
         }
+
+        // The page's search box. ⛔ Recorded nowhere, unlike an assistant's search (site.mjs says why).
+        if (request.method === "POST" && SEARCHES.has(url.pathname)) return siteSearch(request, url, env, loadCorpus);
 
         // No sessions and no server-initiated messages, so there is nothing to
         // stream. Saying so is better than holding open a stream that never
