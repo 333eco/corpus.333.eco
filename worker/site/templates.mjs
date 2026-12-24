@@ -120,7 +120,7 @@ ${path === null ? "" : `<meta name="description" content="${esc(about || card[1]
 <body>${t.band ? `<div class="band">${t.band}</div>` : ""}<div class="w">
 <header><a class="nm" href="${at(lang, "/")}">${LOGO}<span>The Corpus</span></a><nav class="lg" aria-label="Language">${langs}</nav><button type="button" class="ic" id="share" aria-label="${t.share}">${ICON.share}</button></header>
 <main>${marks(main)}</main>
-<footer><span>${t.f1}</span><nav><a href="${at(lang, "/privacy")}">${t.fl.privacy}</a><a href="https://github.com/333eco/corpus.333.eco">${t.fl.source}</a><a href="https://thonly.org/research/mcp">${t.fl.agents}</a></nav><div class="seg">${["auto", "light", "dark"].map((v, i) => `<button type="button" data-theme="${v}" aria-pressed="${v === "auto"}">${t.theme[i]}</button>`).join("")}</div></footer>
+<footer><span>${t.f1}</span><nav><a href="${at(lang, "/privacy")}">${t.fl.privacy}</a><a href="https://github.com/333eco/corpus.333.eco">${t.fl.source}</a><a href="https://thonly.org/research/mcp">${t.fl.agents}</a></nav><p class="by"><span class="nb"><a href="https://thonly.org/">Thon Ly</a> ${t.f2[0]}</span><i> · </i><span class="nb"><a href="https://missaquarius.org/">Miss Aquarius</a><span class="sm">℠</span> ${t.f2[1]}</span></p><div class="seg">${["auto", "light", "dark"].map((v, i) => `<button type="button" data-theme="${v}" aria-pressed="${v === "auto"}">${t.theme[i]}</button>`).join("")}</div></footer>
 </div><div class="toast" role="status" hidden>${t.copied}</div><template id="failed">${searchFailed(lang, "")}</template></body>
 </html>
 `;

@@ -53,7 +53,9 @@ export const WORDS = {
     rec: "What we record",
     rec1: "This page counts no visits and sets no cookies. Your browser remembers your language and your light or dark choice, and never sends them to us.",
     rec2: "When an AI assistant uses the address above, we count the request: which tool, which paper, the name of the app, the country and the name of the network. A company that runs its own network is named by it. We keep the words of a search only when it finds nothing, to learn what is missing. We don't keep your IP address, or anything that tells one person from another.",
-    f1: "Part of THonly™ · Thon Ly is the Founder",
+    f1: "Part of THonly™",
+    // "of HeartBank®" stays: this is a THonly page, and that is the one office Miss Aquarius holds.
+    f2: ["is the Founder", "is the CEO of HeartBank®"],
     fl: {
       "privacy": "Privacy",
       "source": "Source",
@@ -124,7 +126,8 @@ export const WORDS = {
     rec: "អ្វីដែលយើងកត់ត្រា",
     rec1: "ទំព័រនេះមិនរាប់ចំនួនអ្នកចូលមើល ហើយមិនដាក់ខូគីទេ។ កម្មវិធីអ៊ីនធឺណិតរបស់អ្នកចាំភាសា និងជម្រើសភ្លឺឬងងឹតរបស់អ្នក ហើយមិនដែលផ្ញើមកយើងទេ។",
     rec2: "ពេលជំនួយការ AI ប្រើអាសយដ្ឋានខាងលើ យើងរាប់សំណើនោះ៖ ឧបករណ៍ណា អត្ថបទណា ឈ្មោះកម្មវិធី ប្រទេស និងឈ្មោះបណ្ដាញ។ ក្រុមហ៊ុនដែលដំណើរការបណ្ដាញផ្ទាល់ខ្លួន ត្រូវបានស្គាល់តាមឈ្មោះបណ្ដាញនោះ។ យើងរក្សាពាក្យស្វែងរកទុក តែពេលដែលរកមិនឃើញអ្វីសោះ ដើម្បីដឹងថាខ្វះអ្វី។ យើងមិនរក្សាអាសយដ្ឋាន IP របស់អ្នក ឬអ្វីដែលអាចញែកមនុស្សម្នាក់ពីម្នាក់ទៀតទេ។",
-    f1: "ផ្នែកមួយនៃ THonly™ · Thon Ly ជាស្ថាបនិក",
+    f1: "ផ្នែកមួយនៃ THonly™",
+    f2: ["ជាស្ថាបនិក", "ជាប្រធានប្រតិបត្តិនៃ HeartBank®"],
     fl: {
       "privacy": "ឯកជនភាព",
       "source": "កូដប្រភព",

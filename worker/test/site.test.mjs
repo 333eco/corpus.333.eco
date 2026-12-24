@@ -92,3 +92,14 @@ test("a link preview (any Accept, or none) gets the page; HEAD gets its headers 
     const { sitePage } = await import("../src/site.mjs"), url = new URL("https://x.workers.dev/nope"); // a preview is not for search engines
     assert.equal((await sitePage(new Request(url), url, { ASSETS: { fetch: async () => new Response(JSON.stringify(site)) } })).headers.get("x-robots-tag"), "noindex");
 });
+
+test("the footer names the founder and the CEO, each linked, and says whose CEO", async () => {
+  const { WORDS } = await import("../site/words.mjs");
+  const { readFileSync } = await import("node:fs");
+  for (const lang of ["en", "km"]) {
+    const foot = readFileSync(new URL(`../public/site/pages/home.${lang}.html`, import.meta.url), "utf8").match(/<footer>[\s\S]*?<\/footer>/)[0];
+    assert.match(foot, /<a href="https:\/\/thonly\.org\/">Thon Ly<\/a>/);
+    assert.match(foot, /<a href="https:\/\/missaquarius\.org\/">Miss Aquarius<\/a>/);
+    assert.ok(foot.includes(WORDS[lang].f2[1]) && WORDS[lang].f2[1].includes("HeartBank®"));
+  }
+});
