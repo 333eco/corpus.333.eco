@@ -298,6 +298,9 @@ const stripTags = (h) =>
 const parseLetter = (html) => {
     let body = html.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? html;
     body = body.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "");
+    // The site's menu bar (2026-12-25) stands above the letter and is not part of
+    // it: left in, "Letters · The Architecture" was served as the letter's words.
+    body = body.replace(/<header class="bar">[\s\S]*?<\/header>/i, "");
 
     const title = stripTags(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "") || null;
     const dateline = stripTags(body.match(/class="dateline"[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? "") || null;
