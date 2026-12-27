@@ -1,24 +1,17 @@
 #!/usr/bin/env python3
-"""The corpus's icon: the B-Emblem from the brand layer (never a hand-made heart), in AMETHYST, the gem for letters and text
-(the B-Gem media map, MA memory project_brand_identity). Written to public/ and served by the Worker at /favicon.svg and
-/icon-512.png (the MCP Registry's icon). demo.333.eco's build-icons.py, the recipe: the emblem centred by its bbox.
+"""The icons of corpus.333.eco, by MA's shared tools (.claude/lib/logos), which copy the brand layer's pictures (brand.333.eco/logos) and stamp them.
 
-    python3 scripts/build-icons.py      (reads the vendored brand layer in ../../demo.333.eco/brand)"""
-import io, os, subprocess, sys, tempfile
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "demo.333.eco"))
-from brand import EMBLEM, tok
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-ACCENT, BG = tok("color-amethyst"), tok("l-bg")
-GLYPH = '<path transform="translate(12 12) scale(.82) translate(-12.7237 -11.2776)" d="%s" fill="%s"/>' % (EMBLEM, ACCENT)
-out = os.path.join(HERE, "public")
-io.open(os.path.join(out, "favicon.svg"), "w", encoding="utf-8").write(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="%s"/>%s</svg>\n' % (BG, GLYPH))
-px, pad = 512, .12
-tile = ('<!doctype html><html><body style="margin:0;background:%s"><svg xmlns="http://www.w3.org/2000/svg" viewBox="%s %s %s %s" '
-        'width="%d" height="%d">%s</svg></body></html>' % (BG, -24 * pad, -24 * pad, 24 * (1 + 2 * pad), 24 * (1 + 2 * pad), px, px, GLYPH))
+    python3 scripts/build-icons.py
+
+The page wears the logo of THonly, which keeps these papers (founder 2026-12-22): icon.svg · favicon-96x96.png · favicon.ico in the browser's tab, on no
+ground; apple-touch-icon.png · icon-192.png · page-512.png on a home screen, on the night ground (founder 2026-12-26, /build Default 38).
+⛔ /favicon.svg and /icon-512.png are the MCP server's own icon, which its registry entry names: this script never touches them."""
+import os, shutil, subprocess, sys, tempfile
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(HERE, "public")
+LIB, ENV = os.path.join(HERE, "..", "..", "..", "..", ".claude", "lib", "logos"), {**os.environ, "HOST": "https://corpus.333.eco/"}
+HOME = {"apple-touch-icon.png": "apple-touch-icon.png", "icon-192.png": "icon-192.png", "page-512.png": "icon-512.png"}   # ours → the tool's name for it
+subprocess.run([sys.executable, os.path.join(LIB, "icons.py"), "thonly", OUT, "icon.svg=svg", "favicon-96x96.png=96", "favicon.ico=ico"], check=True, env=ENV)
 with tempfile.TemporaryDirectory() as tmp:
-    src = os.path.join(tmp, "t.html"); io.open(src, "w", encoding="utf-8").write(tile)
-    subprocess.run([CHROME, "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "--window-size=%d,%d" % (px, px),
-                    "--screenshot=" + os.path.join(out, "icon-512.png"), "file://" + src], check=True, capture_output=True)
-print("favicon.svg, icon-512.png →", out)
+    for ours, name in HOME.items(): shutil.copy(os.path.join(OUT, ours), os.path.join(tmp, name))
+    subprocess.run([sys.executable, os.path.join(LIB, "app-icon.py"), "thonly", tmp], check=True, env=ENV)
+    for ours, name in HOME.items(): shutil.copy(os.path.join(tmp, name), os.path.join(OUT, ours))
