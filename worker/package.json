@@ -12,7 +12,7 @@
         "deploy": "npm run sync && npm test && wrangler deploy"
     },
     "dependencies": {
-        "@333eco/corpus": "2.7.6"
+        "@333eco/corpus": "2.7.7"
     },
     "devDependencies": {
         "wrangler": "^4"
